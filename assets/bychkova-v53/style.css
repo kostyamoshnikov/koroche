@@ -1,0 +1,1346 @@
+@font-face{font-family:Inter;src:url('type/Inter_400Regular.woff') format('woff');font-weight:400 549;font-display:swap}
+@font-face{font-family:Inter;src:url('type/Inter_700Bold.woff') format('woff');font-weight:550 900;font-display:swap}
+@font-face{font-family:Playfair;src:url('type/PlayfairDisplay_700Bold.woff') format('woff');font-weight:700 900;font-display:swap}
+/* ==========================================================================
+   КОРОЧЕ — танцевальная компания
+   Design tokens
+   ========================================================================== */
+
+@font-face{
+  font-family:'Archivo Black';
+  src:local('Archivo Black');
+}
+
+:root{
+  --ink:#141414;
+  --paper:#ffffff;
+  --blue:#111111;
+  --yellow:#e4e4e4;
+  --grey:#5b5b5b;
+  --grey-line:rgba(10,10,10,.12);
+  --maxw:1360px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+/* Якорь должен останавливаться ниже фиксированной шапки (nav{position:
+   fixed}), иначе цель перехода уезжает под неё и читается уже следующая
+   строка — тот же дефект и та же правка, что на сайте AELITA
+   (pack-v358). Замерено на рендере через локальный сервер: шапка 70px
+   на обоих разрешениях. */
+html{color-scheme:light;accent-color:var(--ink);scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  font-weight:400;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--blue);color:var(--paper)}
+
+h1,h2,h3,h4{
+  font-family:'Archivo Black','Arial Black',sans-serif;
+  font-weight:900;
+  text-transform:uppercase;
+  line-height:.92;
+  letter-spacing:-.01em;
+  margin:0;
+}
+/* Длинные слова в крупных заголовках на телефоне (koroche-v36).
+   Шрифт Archivo Black широкий: «ВОЗДУХОПЛАВАНИЯ», «ЧЕЛОВЕЧЕСКОГО»,
+   «ИСПОЛЬЗОВАНИЯ» не помещались в строку и уходили за правый край —
+   body{overflow-x:hidden} их просто обрезал. Переносим только длинные
+   слова (от 10 букв) и только на узких экранах; overflow-wrap:anywhere —
+   страховка, если в браузере нет словаря переносов (break-word не
+   годится: не уменьшает min-content, и flex-родитель .hero раздувался
+   по самому длинному слову). */
+@media(max-width:600px){
+  h1,h2,h3,h4{
+    overflow-wrap:anywhere;
+    -webkit-hyphens:auto;hyphens:auto;
+    hyphenate-limit-chars:10 4 4;
+    -webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4;
+  }
+}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+a{color:inherit}
+
+/* ---------- eyebrow / mono labels ---------- */
+.mono{
+  font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace;
+}
+.eyebrow{
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:0.75rem;
+  font-weight:500;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--blue);
+  display:inline-block;
+}
+.eyebrow::before{content:"{";color:var(--ink);margin-right:6px}
+.eyebrow::after{content:"}";color:var(--ink);margin-left:6px}
+
+/* ---------- bracket motif ---------- */
+.bracket{color:var(--blue)}
+
+/* ==========================================================================
+   NAV
+   ========================================================================== */
+body > nav{
+  position:fixed;top:0;left:0;right:0;z-index:550;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--grey-line);
+}
+.nav-in{
+  max-width:var(--maxw);margin:0 auto;padding:18px 28px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo{
+  font-family:'Archivo Black','Arial Black',sans-serif;
+  font-weight:900;
+  font-size:1.375rem;
+  letter-spacing:-.02em;
+  text-decoration:none;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+}
+.logo .bk{color:var(--blue)}
+.nav-links{display:flex;gap:30px;align-items:center}
+.nav-links a{
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:0.75rem;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  text-decoration:none;
+  color:var(--ink);
+  position:relative;
+  padding-bottom:3px;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:var(--blue);transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+.nav-links a.active::after{transform:scaleX(1)}
+@media(hover:hover){.nav-links a:hover::after{transform:scaleX(1)}}
+.burger{display:none;background:none;border:none;cursor:pointer;padding:8px;flex-direction:column;gap:5px;z-index:200}
+.burger span{width:24px;height:2px;background:var(--ink);display:block;transition:.3s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:960px){
+  .nav-links{display:none}
+  .burger{display:flex}
+}
+
+/* mobile menu */
+.m-menu{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background-color:#141414;
+  z-index:150;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:clamp(14px,4vh,36px) clamp(18px,5vw,32px);overscroll-behavior:contain;
+  opacity:0;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s;
+  visibility:hidden;
+  overflow-y:auto;
+}
+/* koroche-v43: закрытое меню — visibility:hidden. Раньше оно было только
+   прозрачным: Tab уводил фокус в невидимые пункты, скринридер читал их
+   поверх страницы. */
+.m-menu.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s ease}
+.m-menu a{
+  font-family:'Archivo Black',sans-serif;
+  font-size:clamp(1.2rem,6vw,2rem);line-height:1.15;overflow-wrap:anywhere;min-height:44px;
+  text-transform:uppercase;
+  color:var(--paper);
+  text-decoration:none;
+  display:block;
+  padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+@media(hover:hover){.m-menu a:hover{color:var(--yellow)}}
+.m-menu-foot{margin-top:30px;color:var(--grey);font-family:'JetBrains Mono',monospace;font-size:0.75rem}
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.hero{
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  position:relative;
+  padding:140px 0 60px;
+  overflow:hidden;
+}
+.hero-mark{
+  position:absolute;
+  right:-60px;top:50%;transform:translateY(-50%);
+  font-family:'Archivo Black',sans-serif;
+  font-size:min(60vw,48.75rem);
+  color:transparent;
+  -webkit-text-stroke:1.5px rgba(10,10,10,.06);
+  line-height:1;
+  z-index:0;
+  user-select:none;
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:2}
+.hero-eyebrow{margin-bottom:22px;opacity:0;animation:fadeUp .7s ease .1s forwards}
+.hero h1{
+  /* min был 58px: на телефоне {KOROCHE} (7 букв + скобки ≈ 6.2em)
+     занимал ~360px при ширине экрана 384 — правая скобка уходила за край.
+     12.5vw × 6.2em ≈ 78vw — помещается в строку с полями 28px от ~255px. */
+  font-size:clamp(2.125rem,12.5vw,10.5rem);
+  margin-bottom:4px;
+  opacity:0;animation:fadeUp .8s ease .2s forwards;
+}
+.hero h1 .bk{color:var(--blue)}
+.hero-tag{
+  font-size:clamp(0.9375rem,2.2vw,1.25rem);
+  color:var(--grey);
+  max-width:640px;
+  margin:18px 0 34px;
+  font-weight:400;
+  opacity:0;animation:fadeUp .8s ease .34s forwards;
+}
+.hero-tag strong{color:var(--ink);font-weight:600}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s ease .46s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+.btn{
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:0.8125rem;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  text-decoration:none;
+  padding:16px 28px;
+  display:inline-block;
+  transition:transform .25s ease,background .25s ease,color .25s ease;
+  border:2px solid var(--ink);min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+.btn-solid{background:var(--ink);color:var(--paper)}
+@media(hover:hover){.btn-solid:hover{background:var(--blue);border-color:var(--blue);transform:translate(-2px,-2px)}}
+.btn-line{background:transparent;color:var(--ink)}
+@media(hover:hover){.btn-line:hover{background:var(--ink);color:var(--paper);transform:translate(-2px,-2px)}}
+
+/* marquee strip */
+.marquee{
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);
+  background:var(--yellow);
+  overflow:hidden;white-space:nowrap;padding:14px 0;
+}
+.marquee-track{display:inline-flex;animation:scroll 26s linear infinite}
+.marquee-track.paused{animation-play-state:paused}
+.marquee span{
+  font-family:'Archivo Black',sans-serif;
+  font-size:1.25rem;text-transform:uppercase;
+  padding:0 26px;letter-spacing:.02em;
+}
+.marquee span::after{content:"{ }";margin-left:26px;color:var(--blue)}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+
+/* ==========================================================================
+   SECTIONS
+   ========================================================================== */
+section{padding:110px 0}
+/* koroche-v38 (AELITA pack-v522 п. 8): 220px пустоты между блоками на телефоне — много */
+@media(max-width:760px){section{padding:48px 0}}
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+  margin-bottom:56px;flex-wrap:wrap;
+}
+.sec-head h2{font-size:min(clamp(1.875rem,5vw,3.375rem),calc((100vw - 56px) / 10.5))} /* «ЧЕЛОВЕЧЕСКОГО» ≈ 10em — целиком в строку на 320px */
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:0.8125rem;color:var(--grey)}
+
+.section-alt{background:var(--ink);color:var(--paper)}
+.section-alt .grey{color:#b4b4b4}
+.section-alt .eyebrow::before,.section-alt .eyebrow::after{color:var(--paper)}
+
+/* ---------- ABOUT ---------- */
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:70px;align-items:start}
+.about-text p{font-size:1.1875rem;line-height:1.65;margin-bottom:20px;max-width:60ch}
+.about-text strong{font-weight:700}
+.about-text a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.stat-block{border-top:2px solid var(--ink)}
+.stat-row{
+  display:flex;justify-content:space-between;gap:16px;
+  padding:16px 0;border-bottom:1px solid var(--grey-line);
+}
+.stat-row .lbl{font-family:'JetBrains Mono',monospace;font-size:0.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--grey);padding-top:3px}
+.stat-row .val{font-size:0.9375rem;font-weight:600;text-align:right;max-width:60%;overflow-wrap:anywhere}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
+
+/* ---------- TIMELINE / REPERTOIRE LIST ---------- */
+.repline{border-top:1px solid var(--grey-line)}
+.rep-item{
+  display:grid;grid-template-columns:90px 1fr auto;gap:24px;align-items:center;
+  padding:26px 0;border-bottom:1px solid var(--grey-line);
+  text-decoration:none;color:inherit;transition:background .25s ease,padding-left .25s ease;
+}
+@media(hover:hover){.rep-item:hover{background:rgba(12,12,12,.04);padding-left:12px}}
+.rep-year{font-family:'JetBrains Mono',monospace;font-size:0.875rem;color:var(--grey)}
+.rep-mid h3{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:clamp(1.125rem,2.6vw,1.625rem);font-weight:900;margin-bottom:6px;letter-spacing:0}
+.rep-mid p{color:var(--grey);font-size:0.875rem;max-width:60ch}
+.rep-arrow{font-size:1.375rem;color:var(--blue);opacity:0;transform:translateX(-6px);transition:.25s ease}
+@media(hover:hover){.rep-item:hover .rep-arrow{opacity:1;transform:translateX(0)}}
+.rep-tag-archive{font-family:'JetBrains Mono',monospace;font-size:0.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--grey);border:1px solid var(--grey-line);padding:4px 10px;border-radius:20px;white-space:nowrap}
+@media(max-width:640px){
+  .rep-item{grid-template-columns:56px 1fr;gap:14px}
+  .rep-arrow{display:none}
+  .rep-tag-archive{display:none}
+}
+/* Строка с длинной подписью периода («2015–2019», «С 2024») — образование
+   на странице Бычковой. Раньше колонка 200px стояла в style="" и
+   перебивала мобильное правило выше: на телефоне текст начинался с 242px
+   и уходил за край. На узком экране период встаёт над текстом. */
+.rep-item--wide{grid-template-columns:200px 1fr}
+@media(max-width:640px){.rep-item--wide{grid-template-columns:1fr;gap:6px}}
+
+/* ---------- SHOW CARDS (Археология человеческого) ---------- */
+.piece-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--ink)}
+.piece-card{
+  position:relative;aspect-ratio:3/4;overflow:hidden;text-decoration:none;color:var(--paper);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:22px;
+}
+.piece-card img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:none;transition:transform .6s ease;
+  z-index:0;
+}
+@media(hover:hover){.piece-card:hover img{transform:scale(1.06);filter:none}}
+.piece-card::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,10,10,.88) 10%,rgba(10,10,10,.15) 60%,rgba(10,10,10,.4) 100%);
+  z-index:1;
+}
+.piece-inner{position:relative;z-index:2}
+.piece-num{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--yellow);margin-bottom:60px;display:block}
+.piece-card h3{font-size:clamp(1.375rem,3vw,1.875rem);margin-bottom:8px}
+.piece-card .piece-sub{font-size:0.75rem;color:#d8d8d8;font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+@media(max-width:900px){.piece-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.piece-grid{grid-template-columns:1fr}}
+
+/* ---------- REVIEWS ---------- */
+.reviews{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--grey-line)}
+.review{background:var(--paper);padding:38px 34px;color:var(--ink)}
+.review-mark{font-family:'Archivo Black',sans-serif;font-size:2.875rem;color:var(--yellow);-webkit-text-stroke:1.5px var(--ink);line-height:.6;display:block;margin-bottom:10px}
+.review-text{font-size:1rem;line-height:1.7;margin-bottom:22px;color:var(--ink)}
+.review-author{font-family:'JetBrains Mono',monospace;font-size:0.75rem;text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+.review-show{font-size:0.8125rem;color:var(--grey);margin-top:3px}
+.review-show a{color:var(--blue);text-decoration:none}
+@media(max-width:760px){.reviews{grid-template-columns:1fr}}
+
+/* ---------- PEOPLE ---------- */
+.people-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--grey-line)}
+.person-card{background:var(--paper);padding:30px 26px;text-decoration:none;color:var(--ink);transition:background .25s ease}
+@media(hover:hover){.person-card:hover{background:rgba(12,12,12,.05)}}
+.person-role{font-family:'JetBrains Mono',monospace;font-size:0.75rem;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:block}
+.person-card h3{font-size:1.25rem;margin-bottom:8px}
+.person-card p{color:var(--grey);font-size:0.8125rem}
+@media(max-width:820px){.people-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.people-grid{grid-template-columns:1fr}}
+
+/* ---------- BIO HERO (Бычкова) ---------- */
+.bio-hero{padding:150px 0 90px}
+.bio-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;align-items:start}
+.bio-photo{aspect-ratio:3/4;overflow:hidden;background:var(--ink)}
+.bio-photo img{width:100%;height:100%;object-fit:cover;filter:none}
+.bio-info h1{font-size:min(clamp(2.375rem,6vw,4.5rem),calc((100vw - 56px) / 8.2));margin-bottom:12px}
+.bio-role{font-family:'JetBrains Mono',monospace;font-size:0.8125rem;color:var(--blue);text-transform:uppercase;margin-bottom:22px}
+.bio-info p{font-size:1.0625rem;line-height:1.7;margin-bottom:18px;max-width:62ch}
+.bio-info strong{font-weight:700}
+.bio-tags{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px}
+.bio-tag{font-family:'JetBrains Mono',monospace;font-size:0.75rem;text-transform:uppercase;border:1px solid var(--ink);padding:6px 12px}
+@media(max-width:860px){.bio-grid{grid-template-columns:1fr}.bio-photo{max-width:340px}}
+
+/* ---------- PAGE HERO (piece detail pages) ---------- */
+.piece-hero{
+  min-height:78svh;position:relative;display:flex;align-items:flex-end;
+  padding:140px 0 60px;overflow:hidden;background:var(--ink);color:var(--paper);
+}
+.piece-hero-bg{position:absolute;inset:0}
+.piece-hero-bg img{width:100%;height:100%;object-fit:cover;filter:none}
+.piece-hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,10,.15) 0%,rgba(10,10,10,.75) 70%,var(--ink) 100%)}
+.piece-hero-content{position:relative;z-index:2}
+.piece-hero .eyebrow::before,.piece-hero .eyebrow::after{color:var(--paper)}
+.piece-hero h1{font-size:clamp(1.875rem,11vw,8.75rem);margin-bottom:10px}
+.piece-hero .piece-hero-let{color:var(--blue)}
+.piece-hero-sub{font-family:'JetBrains Mono',monospace;font-size:0.875rem;color:var(--yellow);text-transform:uppercase;margin-bottom:6px}
+.piece-hero-quote{font-size:1rem;color:#cfcfcf;max-width:560px;font-style:italic}
+
+.piece-body{padding:90px 0}
+.piece-body-grid{display:grid;grid-template-columns:1fr 300px;gap:60px}
+.piece-body p{font-size:1.125rem;line-height:1.75;margin-bottom:20px;max-width:62ch}
+.piece-meta{border-top:2px solid var(--ink)}
+@media(max-width:900px){.piece-body-grid{grid-template-columns:1fr}}
+/* koroche-v41: на телефоне — 48 px, как у остальных секций (A3; класс
+   перебивал section{padding:48px 0} из медиазапроса). */
+@media(max-width:760px){.piece-body{padding:48px 0}}
+
+/* ---------- CTA / subscribe ---------- */
+.cta{
+  background:var(--blue);color:var(--paper);
+  padding:100px 0;text-align:center;
+}
+.cta h2{font-size:clamp(2rem,6vw,4rem);margin-bottom:20px}
+.cta p{font-size:1.0625rem;color:#dadada;margin-bottom:34px;max-width:560px;margin-left:auto;margin-right:auto}
+.cta .btn-line{border-color:var(--paper);color:var(--paper)}
+@media(hover:hover){.cta .btn-line:hover{background:var(--paper);color:var(--blue)}}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+footer{background:var(--ink);color:var(--paper);padding:70px 0 34px}
+/* Запас под футером на мобильных — чтобы фикс. нижняя плашка (.mob-cta)
+   не перекрывала реквизиты/ссылки в самом низу страницы при докрутке до конца */
+@media(max-width:760px){footer{padding-bottom:132px}}
+@media(max-width:430px){footer{padding-bottom:150px}}
+/* koroche-v38 (AELITA pack-v538): на ≤760px внизу, кроме .mob-cta,
+   висят «↑» (bottom 78px, 46px) и виджет Telegram (bottom 78/92px,
+   ~46px) — они закрывали «Партнёр: AELITA PRODUCTION», соцсети и
+   ссылки на документы. Запас — по верхнему краю самого высокого из них. */
+@media(max-width:760px){footer{padding-bottom:156px}}
+@media(max-width:430px){footer{padding-bottom:170px}}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:54px}
+footer h4{
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;font-weight:500;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--yellow);margin-bottom:18px;
+}
+footer a{color:#d8d8d8;text-decoration:none;display:block;margin-bottom:10px;font-size:0.875rem;transition:color .2s}
+@media(hover:hover){footer a:hover{color:var(--paper)}}
+.foot-logo{font-family:'Archivo Black',sans-serif;font-size:1.625rem;margin-bottom:14px;display:block}
+.foot-logo .bk{color:var(--blue)}
+.foot-desc{color:#b4b4b4;font-size:0.875rem;max-width:34ch;margin-bottom:20px}
+.requisites{color:#6e6e6e;font-size:0.75rem;line-height:1.9;border-top:1px solid rgba(255,255,255,.1);padding-top:26px}
+.requisites a{display:inline;color:#8c8c8c;font-size:0.75rem;margin-bottom:0}
+@media(hover:hover){.requisites a:hover{color:var(--paper)}}
+@media(max-width:820px){
+  .foot-grid{grid-template-columns:1fr 1fr;gap:30px}
+  .foot-grid>div:first-child{grid-column:1/3}
+}
+@media(max-width:460px){.foot-grid{grid-template-columns:1fr}.foot-grid>div:first-child{grid-column:1}}
+
+/* ---------- reveal on scroll ---------- */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;animation:reveal-failsafe .01s 1.5s forwards}
+/* koroche-v43: страховка — если main.js не загрузился или упал, блоки
+   .reveal не остаются прозрачными навсегда (было: без скрипта пуста
+   почти вся страница). При рабочем скрипте ничего не меняет: он и так
+   показывает всё через 0,9 с. */
+@keyframes reveal-failsafe{to{opacity:1;transform:none}}
+.reveal.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.hero-eyebrow,.hero h1,.hero-tag,.hero-btns{animation:none;opacity:1}}
+
+.skip-link{position:fixed;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:12px 18px;z-index:1000}
+.skip-link:focus{left:12px;top:12px}
+
+
+/* ==========================================================================
+   DOCUMENT PAGES (oferta, privacy, cookies, documents index)
+   ========================================================================== */
+.doc-head{
+  background:var(--ink);color:var(--paper);
+  padding:160px 0 60px;
+}
+.doc-head .eyebrow::before,.doc-head .eyebrow::after{color:var(--paper)}
+.doc-head h1{font-size:min(clamp(2rem,6vw,4rem),calc((100vw - 56px) / 10.5));margin-top:16px;margin-bottom:14px}
+.doc-meta{font-family:'JetBrains Mono',monospace;font-size:0.8125rem;color:#b4b4b4}
+
+.doc-body{padding:70px 0 100px}
+.doc-body .wrap{max-width:840px}
+.doc-body p{font-size:1rem;line-height:1.8;margin-bottom:18px;color:#1A1A1A}
+.doc-body h2{
+  font-size:clamp(1.25rem,2.6vw,1.625rem);
+  margin:44px 0 18px;
+  border-top:2px solid var(--ink);
+  padding-top:20px;
+}
+.doc-body ul{margin:0 0 18px;padding-left:22px}
+.doc-body li{font-size:1rem;line-height:1.8;margin-bottom:8px;color:#1A1A1A}
+.doc-body strong{font-weight:700}
+.doc-body a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+
+.doc-req{
+  background:var(--ink);color:var(--paper);
+  padding:30px 28px;margin-top:40px;
+  font-family:'JetBrains Mono',monospace;font-size:0.8125rem;line-height:2.1;
+}
+.doc-req strong{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:0.875rem;display:block;margin-bottom:10px;letter-spacing:.02em}
+.doc-req a{color:var(--yellow)}
+
+.doc-seealso{
+  margin-top:28px;font-size:0.875rem;color:var(--grey);
+  padding-top:20px;border-top:1px solid var(--grey-line);
+}
+.doc-seealso a{color:var(--blue);text-decoration:none;font-weight:600}
+@media(hover:hover){.doc-seealso a:hover{text-decoration:underline}}
+
+.doc-back{
+  display:inline-block;margin-top:34px;
+  font-family:'JetBrains Mono',monospace;font-size:0.8125rem;text-transform:uppercase;
+  color:var(--ink);text-decoration:none;border-bottom:2px solid var(--blue);
+  padding-bottom:2px;
+}
+@media(hover:hover){.doc-back:hover{color:var(--blue)}}
+
+/* documents index list */
+.doc-list{padding:70px 0 100px}
+.doc-item{
+  display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;
+  padding:34px 0;border-bottom:1px solid var(--grey-line);
+}
+.doc-item:first-child{border-top:2px solid var(--ink)}
+.doc-item h2{font-size:clamp(1.1875rem,2.4vw,1.5rem);margin-bottom:8px;border:none;padding:0;margin-top:0}
+.doc-item p{color:var(--grey);font-size:0.875rem;max-width:56ch;margin-bottom:0}
+.doc-item-link{
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink);border:2px solid var(--ink);padding:13px 22px;white-space:nowrap;
+  text-decoration:none;transition:.25s ease;
+}
+@media(hover:hover){.doc-item-link:hover{background:var(--ink);color:var(--paper)}}
+@media(max-width:600px){
+  .doc-item{grid-template-columns:1fr;gap:16px}
+  .doc-item-link{justify-self:start}
+}
+
+/* mentions — упоминания в прессе (/mentions/, koroche-v36) */
+.mentions-lead{font-size:1.0625rem;line-height:1.7;color:var(--grey);max-width:62ch;margin-bottom:34px}
+.doc-item p.mention-meta{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.doc-item.mention h2{line-height:1.05}
+.mentions-lead+.doc-item{border-top:2px solid var(--ink)}
+.doc-list.mentions{padding-top:48px}
+.doc-item p.mention-src{font-family:'JetBrains Mono',monospace;font-size:0.75rem;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);margin-bottom:10px}
+
+/* cookie banner */
+#cookie-banner{
+  position:fixed;left:16px;right:16px;bottom:16px;z-index:500;
+  max-width:640px;margin:0 auto;
+  background:var(--ink);color:var(--paper);
+  padding:22px 24px;
+  border:2px solid var(--blue);
+  opacity:1;transition:opacity .4s ease,transform .4s ease;
+}
+#cookie-banner.hidden{opacity:0;transform:translateY(12px);pointer-events:none}
+#cookie-banner p{font-size:0.8125rem;line-height:1.6;margin-bottom:16px;color:#d8d8d8}
+#cookie-banner a{color:var(--yellow);text-decoration:underline}
+.cookie-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cookie-btn{
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;
+  padding:11px 18px;border:2px solid var(--paper);cursor:pointer;background:transparent;color:var(--paper);
+  transition:.2s ease;
+}
+.cookie-btn-accept{background:var(--blue);border-color:var(--blue)}
+@media(hover:hover){.cookie-btn-accept:hover{background:var(--paper);color:var(--blue)}}
+@media(hover:hover){.cookie-btn-more:hover{background:var(--paper);color:var(--ink)}}
+
+/* back to top */
+#back-to-top{
+  position:fixed;right:20px;bottom:20px;z-index:400;
+  width:46px;height:46px;
+  background:var(--ink);color:var(--paper);border:2px solid var(--ink);
+  font-size:1.125rem;cursor:pointer;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
+  transition:opacity .3s ease,transform .3s ease,background .25s ease;
+}
+#back-to-top.visible{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+@media(hover:hover){#back-to-top:hover{background:var(--blue);border-color:var(--blue)}}
+@media(max-width:760px){#back-to-top{bottom:78px}}
+
+/* ---------- mobile CTA bar (только страницы спектаклей) ---------- */
+.mob-cta{display:none}
+@media(max-width:760px){
+  .mob-cta{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:fixed;left:0;right:0;bottom:0;z-index:450;
+    background:var(--ink);color:var(--paper);
+    border-top:2px solid var(--blue);
+    padding:14px 20px;
+    flex-wrap:wrap;
+    transition:transform .3s ease;
+  }
+  .mob-cta.hidden{transform:translateY(110%);visibility:hidden;pointer-events:none}
+  .mob-cta-title{
+    font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;
+    letter-spacing:.03em;text-transform:uppercase;color:#b4b4b4;flex:0 1 auto;min-width:0;overflow-wrap:anywhere;
+  }
+  .mob-cta-btn{
+    font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;
+    letter-spacing:.03em;text-transform:uppercase;padding:11px 18px;
+    text-decoration:none;white-space:normal;border:2px solid transparent;min-height:44px;
+    transition:all .25s;flex-shrink:1;min-width:0;
+  }
+  .mob-cta-btn.solid{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+  @media(hover:hover){.mob-cta-btn.solid:hover{background:var(--paper);border-color:var(--paper)}}
+  .mob-cta-btn.outline{border-color:rgba(255,255,255,.35);color:var(--paper)}
+  @media(hover:hover){.mob-cta-btn.outline:hover{border-color:var(--paper)}}
+}
+@media(max-width:430px){
+  .mob-cta{padding:12px 16px;gap:8px}
+  .mob-cta-title{font-size:0.75rem}
+  .mob-cta-btn{font-size:0.75rem;padding:10px 14px;letter-spacing:.02em}
+}
+
+/* ---------- show page (Послушайте / Сюжеты / Инструкция) ---------- */
+.hero .age{
+  border:2px solid var(--blue);color:var(--blue);
+  padding:4px 10px;font-size:0.75rem;letter-spacing:.1em;
+  font-family:'JetBrains Mono',monospace;display:inline-block;margin-left:14px;vertical-align:middle;
+}
+.hero .dir{font-size:0.9375rem;color:var(--grey);margin-bottom:6px}
+.hero .dir strong{color:var(--ink);font-weight:700}
+.hero .dir a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.hero .note{font-size:0.875rem;color:var(--grey);max-width:60ch;margin-top:14px}
+
+.no-shows{background:#f0f0f0;padding:44px;text-align:center;border:1px solid var(--grey-line)}
+.no-shows p{color:var(--grey);margin-bottom:20px;font-size:1rem}
+
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;background:#000;border:1px solid var(--grey-line)}
+.video-wrap iframe,.video-wrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0;object-fit:cover}
+.video-label{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--grey)}
+.video-label a{color:var(--grey);text-decoration:none;border-bottom:1px solid var(--grey-line);transition:color .25s ease,border-color .25s ease}
+@media(hover:hover){.video-label a:hover{color:var(--ink);border-color:var(--ink)}}
+
+.other-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grey-line)}
+.other-card{background:var(--paper);padding:32px 26px;text-decoration:none;display:block;color:var(--ink);transition:background .25s ease}
+@media(hover:hover){.other-card:hover{background:rgba(12,12,12,.05)}}
+.other-card .tag{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
+.other-card h3{font-family:'Archivo Black',sans-serif;font-size:1.1875rem;text-transform:uppercase;font-weight:900;margin:12px 0 8px;color:var(--ink)}
+.other-card p{color:var(--grey);font-size:0.8125rem}
+@media(max-width:900px){.other-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.other-grid{grid-template-columns:1fr}}
+
+/* ---------- BIO CAREER (Сачков и другие резиденты) ---------- */
+.career-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--grey-line)}
+.career-item{background:var(--paper);padding:28px 26px;color:var(--ink)}
+.career-item .period{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.career-item h3{font-family:'Archivo Black',sans-serif;font-size:1.0625rem;text-transform:uppercase;font-weight:900;margin-bottom:8px;letter-spacing:0;color:var(--ink)}
+.career-item p{color:var(--grey);font-size:0.84375rem}
+.career-item.hl{box-shadow:inset 3px 0 0 var(--yellow)}
+@media(max-width:760px){.career-grid{grid-template-columns:1fr}}
+
+.tour-list{display:flex;flex-wrap:wrap;gap:8px}
+.tour-tag{font-family:'JetBrains Mono',monospace;font-size:0.8125rem;color:var(--grey);border:1px solid var(--grey-line);padding:9px 14px}
+.section-alt .tour-tag{border-color:rgba(255,255,255,.15);color:#d8d8d8}
+
+.works-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grey-line)}
+.work-card{background:var(--paper);padding:32px 28px;text-decoration:none;display:block;color:var(--ink);transition:background .25s ease}
+@media(hover:hover){.work-card:hover{background:rgba(12,12,12,.05)}}
+.work-card .tag{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
+.work-card h3{font-family:'Archivo Black',sans-serif;font-size:1.1875rem;text-transform:uppercase;font-weight:900;margin:12px 0 8px;color:var(--ink)}
+.work-card p{color:var(--grey);font-size:0.8125rem}
+@media(max-width:900px){.works-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.works-grid{grid-template-columns:1fr}}
+
+/* ---------- TICKETS / АФИША ---------- */
+.filters{display:flex;gap:10px;margin-bottom:50px;flex-wrap:wrap}
+.filter-btn{
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.04em;text-transform:uppercase;
+  padding:12px 22px;border:2px solid var(--ink);color:var(--ink);background:none;cursor:pointer;transition:.25s ease;
+}
+@media(hover:hover){.filter-btn:hover{border-color:var(--blue);color:var(--blue)}}
+.filter-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.event{display:grid;grid-template-columns:160px 1fr auto;gap:32px;align-items:center;padding:32px 0;border-bottom:1px solid var(--grey-line)}
+.event:first-of-type{border-top:1px solid var(--grey-line)}
+.ev-date{font-family:'Archivo Black',sans-serif;font-size:1.875rem;color:var(--blue);line-height:1.1}
+.ev-date small{display:block;font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;color:var(--grey);text-transform:uppercase;margin-top:6px}
+.ev-info h3{font-family:'Archivo Black',sans-serif;font-size:1.1875rem;text-transform:uppercase;font-weight:900;margin-bottom:8px}
+.ev-info h3 a{color:inherit;text-decoration:none}
+@media(hover:hover){.ev-info h3 a:hover{color:var(--blue)}}
+.ev-info p{color:var(--grey);font-size:0.875rem;margin-bottom:4px}
+.ev-info .badge{display:inline-block;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--yellow);color:#111111}
+.ev-info .fest{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;color:var(--grey);margin-top:8px}
+.ev-actions{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+@media(max-width:760px){.event{grid-template-columns:1fr;gap:14px}.ev-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+
+.no-events{background:#f0f0f0;padding:60px 44px;text-align:center;border:1px solid var(--grey-line)}
+.no-events p{color:var(--grey);margin-bottom:22px;font-size:1.0625rem;max-width:52ch;margin-left:auto;margin-right:auto}
+
+.notify{background:var(--ink);padding:80px 0;text-align:center}
+.notify .eyebrow{color:var(--yellow)}
+.notify .eyebrow::before,.notify .eyebrow::after{color:var(--paper)}
+.notify h2{color:var(--paper);font-size:clamp(1.625rem,4.4vw,2.625rem);margin:14px 0 16px}
+.notify p{color:#b4b4b4;max-width:50ch;margin:0 auto 34px}
+.sub-form{display:flex;max-width:460px;margin:0 auto;gap:0}
+.sub-form input{flex:1;background:transparent;border:2px solid rgba(255,255,255,.35);border-right:none;padding:15px 18px;color:var(--paper);font-family:'Inter',sans-serif;font-size:1rem}
+.sub-form input::placeholder{color:rgba(255,255,255,.5)}
+.sub-form button{
+  background:var(--blue);border:2px solid var(--blue);cursor:pointer;
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--paper);padding:15px 24px;
+}
+@media(hover:hover){.sub-form button:hover{background:var(--paper);color:var(--blue)}}
+.sub-ok{color:var(--yellow);margin-top:18px;display:none;font-size:0.875rem}
+@media(max-width:560px){.sub-form{flex-direction:column}.sub-form input{border-right:2px solid rgba(255,255,255,.35)}}
+
+/* ---------- TELEGRAM WIDGET ---------- */
+.tg-widget{
+  position:fixed;bottom:28px;left:24px;z-index:250;
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;
+  transition:opacity .4s ease,transform .4s ease;
+}
+.tg-widget.visible{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+.tg-btn{
+  display:flex;align-items:center;gap:10px;
+  background:var(--ink);
+  border:2px solid var(--blue);
+  color:var(--paper);
+  padding:14px 22px;text-decoration:none;
+  font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;text-transform:uppercase;
+  transition:.25s ease;
+}
+@media(hover:hover){.tg-btn:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}}
+.tg-btn svg{width:17px;height:17px;flex-shrink:0;fill:var(--yellow)}
+@media(hover:hover){.tg-btn:hover svg{fill:var(--paper)}}
+@media(max-width:760px){.tg-widget{bottom:78px}}
+@media(max-width:430px){
+  .tg-widget{bottom:92px;left:16px}
+}
+
+/* ── Отзывы зрителей (aud-*) ──────────────────────────────────────────
+   Пользовательские отзывы, собираемые формой — см. assets/reviews.js
+   и _tools/reviews/. НЕ путать с .review/.review-text/.review-author —
+   те держат отобранные вручную цитаты (главная, /stories/, /instruction/),
+   это другая, отдельная штука. Идея и стили — с сайта AELITA PRODUCTION,
+   портировано на палитру «Короче» (--ink/--blue/--yellow вместо
+   --coal/--gold). */
+.aud-reviews-empty{color:var(--grey);font-size:0.875rem}
+.aud-reviews-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:56px}
+.aud-review-card{background:var(--ink);padding:28px 26px;border:1px solid rgba(255,255,255,.08)}
+.aud-review-text{color:var(--paper);font-size:0.90625rem;line-height:1.7;margin:12px 0 16px}
+.aud-review-name{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.05em;color:var(--grey);display:flex;justify-content:space-between;align-items:baseline}
+.aud-review-date{color:rgba(12,12,12,.7);font-size:0.75rem}
+.aud-stars{letter-spacing:2px}
+.aud-star{color:rgba(255,255,255,.2);font-size:0.9375rem}
+.aud-star.on{color:var(--yellow)}
+
+.aud-review-form{max-width:520px}
+.aud-review-form h3{font-size:1.0625rem;font-weight:400;letter-spacing:.02em;color:var(--ink);margin-bottom:18px}
+.aud-stars-input{margin-bottom:16px}
+.aud-star-btn{font-size:2.125rem;color:var(--grey-line);cursor:pointer;transition:color .15s;margin-right:4px;display:inline-block}
+.aud-star-btn.on{color:var(--blue)}
+.aud-input,.aud-textarea{width:100%;background:var(--paper);border:1px solid var(--grey-line);color:var(--ink);font-family:'Inter',sans-serif;font-size:1rem;padding:13px 16px;margin-bottom:14px;resize:vertical}
+.aud-input:focus,.aud-textarea:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+.aud-consent{display:flex;align-items:flex-start;gap:10px;color:var(--grey);font-size:0.8125rem;margin-bottom:18px;cursor:pointer;line-height:1.5}
+.aud-consent input{margin-top:3px;flex-shrink:0}
+.aud-error{color:#202020;font-size:0.8125rem;margin-bottom:14px}
+.aud-thanks{color:var(--ink);font-size:0.875rem;line-height:1.7;background:rgba(12,12,12,.05);border-left:2px solid var(--blue);padding:18px 22px}
+.aud-thanks strong{color:var(--blue)}
+
+@media(max-width:760px){
+  .aud-reviews-grid{grid-template-columns:1fr}
+}
+
+/* koroche-v41 (AELITA pack-v510): кнопка действия — на первом экране
+   телефона 360×640. Аудит first_screen_cta. */
+.btn-yellow{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+@media(hover:hover){.btn-yellow:hover{background:var(--paper);border-color:var(--paper);transform:translate(-2px,-2px)}}
+.piece-hero-btns{margin-top:22px}
+.bio-cta{margin:4px 0 26px}
+.doc-cta{margin-top:24px}
+.doc-cta .btn{border-color:var(--paper);color:var(--paper)}
+@media(hover:hover){.doc-cta .btn:hover{background:var(--paper);color:var(--ink)}}
+/* Телефон: имя, роль и кнопка — над фото, остальной текст — под ним
+   (.bio-info раскрыт в сетку через display:contents, порядок — order). */
+@media(max-width:860px){
+  .bio-hero{padding-top:120px}
+  .bio-grid{row-gap:0}
+  .bio-info{display:contents}
+  .bio-photo{order:1;margin:0 0 28px}
+  .bio-info>.bio-cta~*{order:2}
+}
+
+/* koroche-v41 (AELITA pack-v512–v513): длинный текст разбит оформлением,
+   слова не меняются. .txt-lead — первый абзац крупнее; .txt-kicker —
+   короткий подзаголовок в стиле .eyebrow; .txt-quote — образная фраза с
+   синей чертой. Сейчас: главная «О компании», /senokosova/, /gogol/. */
+.about-text p.txt-lead,.bio-info p.txt-lead,p.txt-lead{font-size:clamp(1.125rem,2vw,1.3125rem);line-height:1.6}
+.about-text p.txt-kicker,.bio-info p.txt-kicker,p.txt-kicker{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin:28px 0 8px;line-height:1.5}
+p.txt-quote{border-left:3px solid var(--blue);padding:2px 0 2px 18px;font-size:clamp(1.125rem,2vw,1.3125rem);font-style:italic;line-height:1.65;color:#282828;max-width:60ch;margin:6px 0 26px}
+@media(max-width:600px){p.txt-quote{padding-left:14px}}
+
+/* koroche-v41 (AELITA pack-v535): подписка на /tickets/ — имя, телефон,
+   согласие; сообщение об ошибке у формы (.form-msg, KOROCHE_formMessage). */
+.notify-fields{display:flex;gap:10px;max-width:460px;margin:0 auto 10px}
+.notify-fields input{flex:1;min-width:0;background:transparent;border:2px solid rgba(255,255,255,.35);padding:15px 18px;color:var(--paper);font-family:'Inter',sans-serif;font-size:1rem}
+.notify-fields input::placeholder{color:rgba(255,255,255,.5)}
+.sub-form button:disabled{opacity:.6;cursor:wait}
+.sub-consent{display:flex;gap:10px;align-items:flex-start;justify-content:center;max-width:460px;margin:14px auto 0;text-align:left;font-size:0.8125rem;line-height:1.5;color:#b4b4b4;cursor:pointer}
+.sub-consent input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0;accent-color:var(--blue)}
+.sub-consent a{color:var(--paper)}
+.notify p.form-msg{max-width:460px;margin:14px auto 0;font-size:0.875rem;line-height:1.5}
+.notify p.form-msg-error{color:var(--yellow)}
+.form-msg-error{color:var(--yellow)}
+#notifySite [aria-invalid="true"]{outline:2px solid var(--yellow);outline-offset:2px}
+@media(max-width:560px){.notify-fields{flex-direction:column}}
+
+/* koroche-v43: размер «под палец» на телефоне (WCAG 2.2, не меньше 24 px,
+   лучше 44). Ссылки подвала были высотой 13–21 px, переключатель языка в
+   шапке — 21×24, галочки в форме отзыва — 13×13. */
+@media(max-width:760px){
+  footer .foot-grid a{padding:6px 0;margin-bottom:4px}
+  .requisites a{display:inline-block;padding:8px 0}
+  .aud-consent input,.sub-consent input{width:20px;height:20px}
+  .stat-row .val a,.event h3 a{display:inline-block;padding:4px 0}
+  /* баннер cookies: ниже на ~50 px, чтобы меньше закрывать первый экран */
+  #cookie-banner{left:10px;right:10px;bottom:10px;padding:14px 16px}
+  #cookie-banner p{margin-bottom:12px}
+  .cookie-btn{padding:12px 10px}
+}
+/* koroche-pack-v44: прошедшие показы на /tickets/ — заголовок раздела и приглушённая карточка (дата серым, без цены и покупки) */
+.past-title{font-family:'Archivo Black',sans-serif;font-size:1.375rem;text-transform:uppercase;margin:56px 0 8px}
+.event-past .ev-date{color:var(--grey)}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+/* koroche-pack-v45 — перенос из AELITA pack-v540 (из пака «Культурности»):
+   iOS не увеличивает абзацы при повороте; кнопка меню — цель под палец 44×44
+   (была 40×32); отрицательный margin — чтобы шапка не выросла (главная: 70 px). Размеры шрифтов с этой версии — в rem
+   (1rem = 16px), чтобы работала системная настройка «крупный текст». */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.burger{min-width:44px;min-height:44px;margin:-6px -2px;align-items:center;justify-content:center}
+
+/* Форма отзыва: нативная группа оценок, доступная с клавиатуры. */
+.aud-stars-input{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.aud-stars-input legend,.aud-review-form-fields>label[for]{font-weight:600;margin-bottom:5px}
+.aud-review-form-fields>label[for]{display:block}
+.aud-star-option{display:inline-grid;position:relative;place-items:center;min-width:44px;min-height:44px;cursor:pointer}
+.aud-star-option input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.aud-star-option input:focus-visible+.aud-star-btn{outline:2px solid var(--blue);outline-offset:3px}
+.aud-star-btn{color:#717171;margin:0}
+.aud-review-text,.aud-review-name{overflow-wrap:anywhere}
+.aud-review-name{gap:8px;flex-wrap:wrap}
+.aud-review-date{color:#a6a6a6}
+.aud-error,.aud-reviews-empty,.aud-consent{color:#585858}
+.aud-error{color:#151515}
+
+/* Навигация, фокус и нижние действия. */
+[hidden]{display:none!important}
+.menu-open{position:fixed;left:0;right:0;width:100%}
+.nav-in > .lang-switch{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;opacity:1!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:2px solid var(--blue);outline-offset:3px;
+}
+.m-menu a:focus-visible,.notify :focus-visible,#cookie-banner :focus-visible,footer :focus-visible{
+  outline-color:var(--yellow);
+}
+.mob-cta{padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+#cookie-banner{max-height:calc(100dvh - 6rem);overflow:auto}
+#cookie-banner .cookie-actions{flex-wrap:wrap}
+.cookie-btn{min-height:44px;flex:1 1 10rem}
+.sub-consent,.aud-consent{min-height:44px;align-items:center}
+.aud-consent input,.sub-consent input{width:24px;height:24px}
+.notify-tab{min-height:44px}
+#notifySite{scroll-margin-bottom:10rem}
+.sub-form input{min-width:0}
+footer a,.doc-body a{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .nav-in{padding-block:8px;gap:8px}
+  .mob-cta{padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px))}
+  #cookie-banner{bottom:max(10px, env(safe-area-inset-bottom, 0px))}
+  .teaser-sound-btn#teaser-sound-btn{bottom:auto;top:78px;right:16px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.section-alt,.piece-hero,footer,.m-menu,.notify,.doc-head,.aud-review-card{--grey:#a6a6a6}
+.section-alt .eyebrow,.doc-head .eyebrow{color:var(--yellow)}
+.hero-video-bg{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.hero-video-bg,.hero-overlay{display:none}}
+.rep-item,.rep-mid,.bio-info,.ev-info,.foot-grid>div{min-width:0}
+@media(max-width:420px){
+  .hero-btns{gap:8px}
+  .hero-btns .btn{padding-inline:14px}
+  .rep-item{overflow-wrap:anywhere}
+}
+@media(max-width:760px){
+  body:has(#cookie-banner:not([hidden])) footer{padding-bottom:clamp(10rem,38dvh,19rem)}
+}
+
+/* КОРОЧЕ — v2 editorial concept · entirely additive override of v46.
+   Every original text, form action, footer, URL and video remains unchanged. */
+:root{--v2-blue:#111111;--v2-yellow:#e4e4e4;--v2-paper:#ffffff;--v2-line:rgba(18,18,18,.20)}
+body.redesign-v2{--blue:var(--v2-blue);--paper:var(--v2-paper);--yellow:var(--v2-yellow);--maxw:1440px;background:var(--paper)}
+.redesign-v2 a:focus-visible,.redesign-v2 button:focus-visible,.redesign-v2 input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.redesign-v2 .wrap{padding-left:44px;padding-right:44px}
+.redesign-v2>nav{background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid #141414}
+.redesign-v2 .nav-in{padding:14px 44px;min-height:73px}
+.redesign-v2 .logo{font-size:1.52rem;letter-spacing:-.06em}
+.redesign-v2 .nav-links{gap:21px}
+.redesign-v2 .nav-links a{font-size:.75rem;letter-spacing:.06em}
+.redesign-v2 .nav-links a[href*="tickets/"]{background:var(--blue);color:white;padding:12px 17px;margin:-8px -5px;border:1px solid var(--blue)}
+.redesign-v2 .nav-links a[href*="tickets/"]::after{display:none}
+.redesign-v2 .nav-links a[href*="tickets/"].active{background:var(--ink);border-color:var(--ink)}
+/* v2.1: important primary navigation links remain visible; compact widths use existing accessible burger menu. */
+.redesign-v2 .hero-mark{display:none}
+.redesign-v2 .hero{isolation:isolate;display:flex;align-items:center;justify-content:flex-start;min-height:720px!important;padding:120px 0 70px!important}
+.redesign-v2 .hero .hero-content{width:100%;max-width:1440px;margin-left:auto;margin-right:auto;position:relative;z-index:3;padding-right:48%}
+.redesign-v2 .hero .eyebrow,.redesign-v2 .hero .hero-eyebrow{font-size:.75rem;letter-spacing:.075em;margin:0 0 21px}
+.redesign-v2 .hero h1{font-size:clamp(3.45rem,6.8vw,7rem)!important;line-height:.97;letter-spacing:-.055em;opacity:1;animation:none;margin:0 0 25px}
+.redesign-v2 .hero .hero-tag{font-size:1.04rem;line-height:1.7;color:#525252;max-width:550px;margin:0 0 31px;opacity:1;animation:none}
+.redesign-v2 .hero .hero-tag strong{color:#141414}
+.redesign-v2 .hero-btns{gap:10px;opacity:1;animation:none}
+.redesign-v2 .hero-btns .btn{font-size:.75rem;font-weight:700;padding:17px 18px;border-width:1px;letter-spacing:.04em}
+.redesign-v2 .hero-btns .btn-solid{background:var(--blue);border-color:var(--blue);color:#fff}
+.redesign-v2 .hero-btns .btn-line{border-color:#151515}
+.redesign-v2 .v2-hero-index{display:block;font:600 .75rem/1.4 'JetBrains Mono',monospace;letter-spacing:.14em;color:#666;margin:0 0 30px;text-transform:uppercase}
+.redesign-v2 .v2-hero-art{position:absolute;right:42px;top:112px;width:43.5%;height:calc(100% - 156px);min-height:450px;z-index:1;pointer-events:none}
+.redesign-v2 .v2-photo-frame{position:absolute;inset:0 0 0 8%;background:#dadada;overflow:hidden;border:10px solid var(--blue)}
+.redesign-v2 .v2-photo-frame img{width:100%;height:100%;object-fit:cover;object-position:center 44%;filter:none}
+.redesign-v2 .v2-photo-inset{position:absolute;left:-5%;bottom:4%;width:36%;height:43%;overflow:hidden;border:8px solid var(--paper);box-shadow:14px 12px 0 var(--yellow);background:#ccc}
+.redesign-v2 .v2-photo-inset img{width:100%;height:100%;object-fit:cover;filter:none}
+.redesign-v2 .v2-photo-strap{position:absolute;right:-6px;top:19px;background:var(--yellow);padding:12px 17px;font:700 .75rem/1.5 'JetBrains Mono',monospace;text-align:right;letter-spacing:.05em}
+.redesign-v2 .v2-photo-mark{position:absolute;bottom:-38px;right:-16px;color:var(--blue);font:800 7.125rem/1 system-ui}
+.redesign-v2 .marquee{padding:10px 0;border-top:1px solid #151515;border-bottom:1px solid #151515}
+.redesign-v2 .marquee span{font-size:1.03rem}
+.redesign-v2 section{padding-top:90px;padding-bottom:90px}
+.redesign-v2 .sec-head{border-bottom:1px solid currentColor;padding-bottom:22px;margin-bottom:33px}
+.redesign-v2 .sec-head h2{font-size:clamp(2.2rem,4.3vw,3.6rem)!important;letter-spacing:-.055em;line-height:1}
+.redesign-v2 .sec-num{font-size:.75rem;letter-spacing:.04em}
+.redesign-v2 .v2-section-side{font:600 .75rem 'JetBrains Mono',monospace;color:var(--yellow);margin-left:auto}
+.redesign-v2 .about-grid{gap:88px}
+.redesign-v2 #about .txt-lead{font-size:1.38rem;line-height:1.5}
+.redesign-v2 .stat-row{padding:18px 0}
+.redesign-v2 .rep-item{gap:25px;padding:27px 16px;border-bottom-color:rgba(255,255,255,.18)}
+.redesign-v2 .rep-item:nth-of-type(2n){background:rgba(255,255,255,.045)}
+.redesign-v2 .rep-mid h3{font-size:clamp(1.3rem,2.55vw,2.2rem);letter-spacing:-.045em;line-height:1.07}
+.redesign-v2 .rep-arrow{opacity:1;transform:none;color:var(--yellow)}
+.redesign-v2 #repertoire .rep-item[href*="shows/"]{background:var(--blue);color:#fff;padding-left:25px}
+.redesign-v2 #repertoire .rep-item[href*="shows/"] .rep-mid p{color:#eeeeee}
+.redesign-v2 .piece-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;background:transparent}
+.redesign-v2 .piece-card{aspect-ratio:4/5;padding:28px;outline:1px solid #222}
+.redesign-v2 .piece-card h3{font-size:clamp(1.55rem,2.5vw,2.25rem)}
+
+.redesign-v2 .piece-card:nth-child(2){border-bottom:12px solid var(--blue)}
+.redesign-v2 .piece-card:nth-child(3){border-bottom:12px solid var(--yellow)}
+.redesign-v2 .reviews{gap:14px;background:transparent}
+.redesign-v2 .review{border:1px solid #333;padding:38px}
+.redesign-v2 .people-grid{gap:15px;background:transparent}
+.redesign-v2 .person-card{position:relative;min-height:200px;border-top:5px solid var(--blue);padding:26px 24px;background:#eeeeee}
+.redesign-v2 .person-card h3{font-size:1.55rem;letter-spacing:-.04em}
+.redesign-v2 .person-card::after{content:'↗';position:absolute;top:20px;right:22px;font:bold 1.3rem/1 system-ui;color:var(--blue)}
+.redesign-v2 .cta{border-top:9px solid var(--yellow)}
+.redesign-v2 #audience-reviews .sec-head{margin-bottom:25px}
+
+/* Issue-specific covers: non-documentary work uses type and ornament rather
+   than pretending photos of a performance exist in the supplied archive. */
+.redesign-v2 .v2-hero-graphic{border:2px solid var(--ink);background:#eaeaea;overflow:hidden;min-height:400px}
+.redesign-v2 .v2-graphic-grid{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:30px 30px}
+.redesign-v2 .v2-graphic-glyph{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:900 min(31vw,27.5rem)/.75 'Archivo Black',Arial,sans-serif;color:var(--blue);-webkit-text-stroke:3px var(--ink);letter-spacing:-.10em}
+.redesign-v2 .v2-graphic-label{position:absolute;bottom:20px;left:21px;right:20px;border-top:2px solid currentColor;padding-top:12px;display:flex;justify-content:space-between;font:800 .75rem 'JetBrains Mono',monospace;letter-spacing:.11em}
+.redesign-v2 .v2-art-dream{background:#0c0c0c;color:var(--paper)}
+.redesign-v2 .v2-art-dream .v2-graphic-glyph{color:transparent;-webkit-text-stroke:2px var(--paper);filter:drop-shadow(17px 14px 0 var(--blue));transform:translate(-50%,-50%) rotate(-10deg)}
+.redesign-v2 .v2-art-voice{background:var(--yellow)}
+.redesign-v2 .v2-art-voice .v2-graphic-glyph{color:var(--ink);-webkit-text-stroke:0;transform:translate(-50%,-50%) rotate(8deg)}
+.redesign-v2 .v2-art-echo{background:#171717;color:var(--paper)}
+.redesign-v2 .v2-art-echo .v2-graphic-glyph{color:transparent;-webkit-text-stroke:2px var(--yellow);text-shadow:20px 20px 0 #111111}
+.redesign-v2 .v2-art-cloud{background:#dfdfdf}
+.redesign-v2 .v2-art-cloud .v2-graphic-glyph{color:transparent;-webkit-text-stroke:23px var(--blue)}
+.redesign-v2 .v2-art-flight{background:#e4e4e4}
+.redesign-v2 .v2-art-flight .v2-graphic-glyph{color:#181818;-webkit-text-stroke:0;font-size:min(34vw,28.75rem)}
+.redesign-v2 .v2-art-sound{background:var(--blue);color:var(--paper)}
+.redesign-v2 .v2-art-sound .v2-graphic-glyph{color:var(--yellow);-webkit-text-stroke:2px var(--ink)}
+.redesign-v2 .v2-art-route{background:#111;color:#fff}
+.redesign-v2 .v2-art-route .v2-graphic-glyph{color:var(--yellow);-webkit-text-stroke:0;transform:translate(-50%,-50%) rotate(-33deg)}
+.redesign-v2 .v2-art-film{background:var(--blue);color:#fff}
+.redesign-v2 .v2-art-film .v2-graphic-glyph{color:var(--yellow);-webkit-text-stroke:0}
+.redesign-v2 .v2-art-signal{background:var(--yellow);color:var(--ink)}
+.redesign-v2 .v2-art-signal .v2-graphic-glyph{color:var(--ink);-webkit-text-stroke:0}
+.redesign-v2.v2-stories .hero-video-bg{z-index:0;opacity:.20;pointer-events:none}
+.redesign-v2.v2-stories .hero-overlay{z-index:1;opacity:.25}
+.redesign-v2.v2-stories .teaser-sound-btn{z-index:6}
+.redesign-v2.v2-stories .hero{background:#ffffff;color:#141414}
+.redesign-v2.v2-stories .hero .dir{color:#555}
+.redesign-v2.v2-stories .hero .dir strong{color:#111}
+.redesign-v2.v2-stories .hero .hero-tag{color:#222}
+.redesign-v2.v2-stories .v2-hero-art{z-index:2}
+.redesign-v2.v2-shows .hero{background:#121212;color:#ffffff}
+.redesign-v2.v2-shows .hero .hero-tag{color:#cecece}
+.redesign-v2.v2-shows .hero .hero-tag strong{color:#fff}
+.redesign-v2.v2-shows .hero h1 .bk,.redesign-v2.v2-shows .hero .hero-eyebrow{color:var(--yellow)}
+.redesign-v2.v2-shows .hero .eyebrow::before,.redesign-v2.v2-shows .hero .eyebrow::after{color:#fff}
+.redesign-v2.v2-shows .hero .v2-hero-index{color:var(--yellow)}
+.redesign-v2.v2-shows .hero-btns .btn-line{color:#fff;border-color:#fff}
+.redesign-v2.v2-shows .v2-photo-frame{border-color:var(--yellow)}
+.redesign-v2.v2-shows .v2-photo-inset{border-color:#111;box-shadow:14px 12px 0 var(--blue)}
+.redesign-v2.v2-shows .v2-photo-mark{color:var(--yellow)}
+.redesign-v2.v2-tickets .hero{min-height:470px!important;background:var(--yellow);padding-top:125px!important;padding-bottom:40px!important}
+.redesign-v2.v2-tickets .hero h1{font-size:clamp(3.2rem,6.5vw,6rem)!important}
+.redesign-v2.v2-tickets .hero .hero-content{padding-right:37%}
+.redesign-v2.v2-tickets .hero .v2-hero-index{margin-bottom:14px}
+.redesign-v2.v2-tickets .hero .v2-hero-art{width:29%;right:6%;top:120px;height:290px;min-height:0;transform:rotate(6deg)}
+.redesign-v2.v2-tickets .v2-photo-frame{inset:0;border:7px solid var(--ink)}
+.redesign-v2.v2-tickets .v2-photo-strap{right:-10px;top:-13px}
+.redesign-v2.v2-tickets .v2-photo-mark{display:none}
+.redesign-v2.v2-tickets .hero+section{padding-top:40px;padding-bottom:40px}
+.redesign-v2.v2-tickets .no-events{background:var(--blue);color:#fff;border:0;display:flex;gap:40px;align-items:center;justify-content:space-between;padding:35px 42px;text-align:left}
+.redesign-v2.v2-tickets .no-events p{margin:0;color:#fff;text-align:left;max-width:56ch;font-size:1.15rem;line-height:1.6}
+.redesign-v2.v2-tickets .no-events .btn{background:var(--yellow);color:var(--ink);border-color:var(--yellow);white-space:nowrap;font-weight:700}
+.redesign-v2.v2-tickets .past-title{font-size:2rem;margin-top:56px;border-bottom:2px solid #111;padding-bottom:13px}
+.redesign-v2.v2-tickets .event-past{border-top:0}
+.redesign-v2.v2-tickets .notify{border-top:10px solid var(--yellow)}
+.redesign-v2.v2-contacts .hero{background:var(--blue);color:var(--paper)}
+.redesign-v2.v2-contacts .hero h1 .bk,.redesign-v2.v2-contacts .hero .eyebrow{color:var(--yellow)}
+.redesign-v2.v2-contacts .hero .hero-tag{color:#eeeeee}
+.redesign-v2.v2-contacts .hero .hero-tag strong{color:#fff}
+.redesign-v2.v2-contacts .hero .v2-hero-index{color:#fff}
+.redesign-v2.v2-contacts .hero .btn-solid{background:var(--yellow);color:#141414;border-color:var(--yellow)}
+.redesign-v2.v2-contacts .v2-hero-graphic{border-color:#fff}
+.redesign-v2.v2-contacts .stat-row{border-bottom:1px solid #ccc}
+
+/* Three triptych pages: cinematic stills + different direction of overlay. */
+.redesign-v2 .piece-hero{min-height:700px;padding:160px 0 90px;isolation:isolate}
+.redesign-v2 .piece-hero-bg img{object-position:center 40%;filter:none}
+.redesign-v2 .piece-hero-overlay{background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.45) 57%,rgba(0,0,0,.08))}
+.redesign-v2 .piece-hero-content{max-width:1440px}
+.redesign-v2 .piece-hero h1{font-size:clamp(4.6rem,9.9vw,10rem)!important;letter-spacing:-.055em;max-width:820px}
+.redesign-v2 .piece-hero-quote{font-size:1.08rem;line-height:1.6}
+.redesign-v2 .v2-piece-stamp{position:absolute;z-index:3;right:44px;top:120px;display:flex;flex-direction:column;align-items:flex-end;color:var(--yellow);font:700 .75rem 'JetBrains Mono',monospace;max-width:250px;text-align:right;line-height:1.4}
+.redesign-v2 .v2-piece-stamp strong{font:900 clamp(4rem,8vw,8rem)/1 'Archivo Black',Arial,sans-serif}
+.redesign-v2.v2-ierarhiya .piece-hero-bg img{object-position:center 20%;filter:none}
+.redesign-v2.v2-ierarhiya .v2-piece-stamp{color:#fff}
+.redesign-v2.v2-ierarhiya .piece-hero-overlay{background:linear-gradient(105deg,rgba(12,12,12,.90),rgba(0,0,0,.25) 75%)}
+.redesign-v2.v2-ritual .piece-hero-overlay{background:linear-gradient(90deg,rgba(0,0,0,.90),rgba(0,0,0,.3) 70%)}
+.redesign-v2.v2-ritual .v2-piece-stamp{color:var(--blue)}
+.redesign-v2 .piece-body{padding:75px 0}
+.redesign-v2 .piece-body-grid{gap:85px}
+.redesign-v2 .piece-body p{font-size:1.15rem;line-height:1.85}
+.redesign-v2 .piece-meta{border-top:4px solid var(--blue);background:#ececec;padding:16px 24px}
+.redesign-v2 .piece-meta .stat-row{border-bottom-color:#bbb}
+
+/* Portraits: portrait, name, own timeline, and related repertoire are visually distinct. */
+.redesign-v2 .bio-hero{padding:134px 0 84px;background:#f0f0f0}
+.redesign-v2 .bio-grid{grid-template-columns:minmax(285px,.8fr) minmax(0,1.2fr);gap:80px}
+.redesign-v2 .bio-photo{aspect-ratio:4/5;border:12px solid var(--blue);overflow:visible;position:relative;box-shadow:19px 19px 0 var(--yellow)}
+.redesign-v2 .bio-photo img{object-fit:cover;filter:none}
+.redesign-v2 .v2-photo-number{position:absolute;bottom:0;left:0;background:var(--ink);color:#fff;padding:11px 17px;font:700 .75rem 'JetBrains Mono',monospace}
+.redesign-v2 .bio-info h1{font-size:clamp(3.45rem,6.3vw,6rem)!important;letter-spacing:-.055em;line-height:.95}
+.redesign-v2 .bio-info .bio-role{color:var(--blue);font-weight:700;border-top:2px solid var(--blue);padding-top:12px}
+.redesign-v2 .bio-info p{font-size:1.02rem;line-height:1.72}
+.redesign-v2 .bio-tag{border-color:#222;background:#fff}
+.redesign-v2.v2-ivan-sachkov .bio-photo{border-color:#151515;box-shadow:20px 20px 0 var(--blue)}
+.redesign-v2.v2-senokosova .bio-photo{border-color:var(--yellow);box-shadow:20px 20px 0 var(--blue)}
+.redesign-v2 .bio-hero+.section-alt .rep-item{border-color:#444}
+
+/* Legal, media and informational pages have information architecture rather
+   than mock editorial photography. Actual document wording remains untouched. */
+.redesign-v2 .doc-head{padding:148px 0 68px;background:#161616;position:relative;overflow:hidden}
+.redesign-v2 .doc-head::after{content:'{ }';position:absolute;right:20px;bottom:-65px;line-height:1;font:900 clamp(8rem,23vw,23rem) 'Archivo Black',sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.14);pointer-events:none}
+.redesign-v2 .doc-head .wrap{position:relative;z-index:1}
+.redesign-v2 .doc-head h1{max-width:1050px;font-size:clamp(2.2rem,5.4vw,5.1rem)!important;line-height:1.07;letter-spacing:-.055em;margin-bottom:20px}
+.redesign-v2 .doc-head .doc-meta{font-size:.80rem;color:#ccc}
+.redesign-v2.v2-mentions .doc-head{background:var(--blue)}
+.redesign-v2.v2-mentions .doc-head .eyebrow{color:var(--yellow)}
+.redesign-v2.v2-mentions .doc-list{padding-top:55px}
+.redesign-v2 .doc-list{padding:65px 0 95px}
+.redesign-v2 .doc-item{position:relative;padding:26px 15px 28px 75px!important;border-bottom:1px solid #bababa}
+.redesign-v2 .doc-item::before{content:counter(v2docs,decimal-leading-zero);counter-increment:v2docs;position:absolute;top:31px;left:8px;color:var(--blue);font:700 1rem 'JetBrains Mono',monospace}
+.redesign-v2 .doc-list .wrap{counter-reset:v2docs}
+.redesign-v2 .doc-item h2{font-size:clamp(1.15rem,2.45vw,1.85rem);letter-spacing:-.03em}
+.redesign-v2 .doc-item p{max-width:70ch}
+.redesign-v2 .doc-item-link{color:var(--blue);font-weight:700}
+.redesign-v2 .doc-body{padding:65px 0 100px;background:#ffffff}
+.redesign-v2 .doc-body .wrap{max-width:960px}
+.redesign-v2 .doc-body p,.redesign-v2 .doc-body li{line-height:1.85;font-size:1.015rem}
+.redesign-v2 .doc-body h2{scroll-margin-top:90px;border-top:1px solid #d2d2d2;padding-top:24px;margin-top:38px}
+.redesign-v2 .v2-doc-layout{display:grid;grid-template-columns:230px minmax(0,850px);justify-content:center;gap:62px;padding:0 44px}
+.redesign-v2 .v2-doc-layout>.wrap{padding:0;max-width:850px}
+.redesign-v2 .v2-doc-toc{position:sticky;top:105px;align-self:start;display:flex;flex-direction:column;gap:8px;max-height:calc(100svh - 135px);overflow:auto;padding:15px 0;border-top:3px solid var(--blue)}
+.redesign-v2 .v2-doc-toc p{font:800 .75rem 'JetBrains Mono',monospace;color:var(--blue);margin:0 0 6px}
+.redesign-v2 .v2-doc-toc a{font:500 .76rem/1.55 'Inter',sans-serif;color:#555;text-decoration:none;padding:7px 0;border-bottom:1px solid #ddd}
+@media(hover:hover){.redesign-v2 .v2-doc-toc a:hover{color:var(--blue)}}
+
+/* Real utility screens: do not interfere with authorisation / offline logic. */
+.redesign-v2.v2-app .hero{background:var(--blue)!important;color:#fff;min-height:650px!important;justify-content:center}
+.redesign-v2.v2-app .hero .wrap{width:100%}
+.redesign-v2.v2-app .hero h1{font-size:clamp(3.3rem,9vw,8rem)!important;max-width:900px}
+.redesign-v2.v2-app .hero .eyebrow{color:var(--yellow)}
+.redesign-v2.v2-app .hero .subtitle{font-size:1.3rem;max-width:60ch;color:#ffffff}
+.redesign-v2.v2-app .install-btn{background:var(--yellow);color:#111;border:none;font-weight:700}
+.redesign-v2.v2-documents .doc-head{background:var(--blue)}
+.redesign-v2.v2-404 main,.redesign-v2.v2-offline main{padding:130px 40px 60px}
+
+@media(max-width:1120px){
+ .redesign-v2 .hero .hero-content{padding-right:47%}
+ .redesign-v2 .hero h1{font-size:clamp(3rem,6.1vw,6rem)!important}
+ .redesign-v2 .nav-links{gap:12px}
+ .redesign-v2 .nav-links a{font-size:.75rem}
+ .redesign-v2 .v2-hero-art{width:43%;right:24px}
+ .redesign-v2 .bio-grid{gap:48px}
+}
+@media(max-width:840px){
+ .redesign-v2 .wrap{padding-left:22px;padding-right:22px}
+ .redesign-v2 .nav-in{padding:12px 22px;min-height:65px}
+ .redesign-v2 .hero{padding:112px 0 30px!important;min-height:0!important;display:flex;flex-direction:column;align-items:stretch}
+ .redesign-v2 .hero .hero-content{padding:0 22px;width:100%;margin:0}
+ .redesign-v2 .hero .hero-eyebrow{font-size:.75rem;margin-bottom:14px}
+ .redesign-v2 .hero .v2-hero-index{font-size:.75rem;margin-bottom:13px}
+ .redesign-v2 .hero h1{font-size:clamp(2.5rem,10.8vw,5.5rem)!important;line-height:.98;letter-spacing:-.055em;margin-bottom:15px}
+ .redesign-v2.v2-home .hero h1{font-size:clamp(2.3rem,12vw,6rem)!important;white-space:nowrap}
+ .redesign-v2 .hero .hero-tag{font-size:.93rem;line-height:1.56;margin-bottom:22px;max-width:600px}
+ .redesign-v2 .hero-btns{gap:8px}
+ .redesign-v2 .hero-btns .btn{font-size:.75rem;padding:14px 13px;line-height:1.35}
+ .redesign-v2 .v2-hero-art{position:relative;top:auto;right:auto;left:auto;width:calc(100% - 44px);margin:27px auto 18px;min-height:0;height:340px}
+ .redesign-v2 .v2-photo-frame{border-width:6px}
+ .redesign-v2 .v2-photo-inset{border-width:5px;box-shadow:8px 8px 0 var(--yellow)}
+ .redesign-v2 .v2-photo-strap{padding:7px 10px;font-size:.75rem}
+ .redesign-v2 .v2-photo-mark{font-size:3.5625rem;bottom:-13px;right:-6px}
+ .redesign-v2 .v2-hero-graphic{min-height:0;height:340px}
+ .redesign-v2 .v2-graphic-glyph{font-size:16.875rem}
+ .redesign-v2 .marquee{padding:7px 0}
+ .redesign-v2 .marquee span{font-size:.85rem}
+ .redesign-v2 section{padding-top:56px;padding-bottom:56px}
+ .redesign-v2 .sec-head{margin-bottom:24px;padding-bottom:15px}
+ .redesign-v2 .sec-head h2{font-size:clamp(1.85rem,7vw,3rem)!important}
+ .redesign-v2 .about-grid{gap:30px}
+ .redesign-v2 #about .txt-lead{font-size:1.1rem}
+ .redesign-v2 .rep-item{grid-template-columns:60px 1fr;gap:11px;padding:22px 4px}
+ .redesign-v2 .rep-mid h3{font-size:clamp(1.15rem,5vw,1.7rem)}
+ .redesign-v2 .rep-arrow{display:none}
+ .redesign-v2 .piece-grid{grid-template-columns:1fr;gap:10px}
+ .redesign-v2 .piece-card{aspect-ratio:5/4;min-height:250px}
+ .redesign-v2 .reviews,.redesign-v2 .people-grid{grid-template-columns:1fr;gap:11px}
+ .redesign-v2.v2-shows .hero{padding:109px 0 23px!important}
+ .redesign-v2.v2-shows .hero h1{font-size:clamp(2.3rem,9vw,4.9rem)!important}
+ .redesign-v2.v2-tickets .hero{padding:109px 0 30px!important;min-height:0!important}
+ .redesign-v2.v2-tickets .hero .hero-content{padding:0 22px}
+ .redesign-v2.v2-tickets .hero h1{font-size:clamp(2.5rem,11vw,4rem)!important}
+ .redesign-v2.v2-tickets .hero .v2-hero-art{display:none}
+ .redesign-v2.v2-tickets .hero+section{padding-top:22px}
+ .redesign-v2.v2-tickets .no-events{padding:24px;flex-direction:column;align-items:stretch;gap:16px}
+ .redesign-v2.v2-tickets .no-events p{font-size:1rem}
+ .redesign-v2.v2-tickets .no-events .btn{text-align:center;width:100%}
+ .redesign-v2.v2-tickets .past-title{font-size:1.4rem;margin-top:38px}
+ .redesign-v2 .piece-hero{min-height:660px;padding:135px 0 55px}
+ .redesign-v2 .piece-hero .wrap{padding-left:22px;padding-right:22px}
+ .redesign-v2 .piece-hero h1{font-size:clamp(3.3rem,13vw,6rem)!important}
+ .redesign-v2 .piece-hero-overlay{background:linear-gradient(to top,rgba(0,0,0,.9) 10%,rgba(0,0,0,.25))}
+ .redesign-v2 .v2-piece-stamp{right:22px;top:99px;font-size:.75rem;max-width:150px}
+ .redesign-v2 .v2-piece-stamp strong{font-size:4rem}
+ .redesign-v2 .piece-body-grid{grid-template-columns:1fr;gap:30px}
+ .redesign-v2 .piece-body{padding:45px 0}
+ .redesign-v2 .bio-hero{padding-top:105px;padding-bottom:50px}
+ .redesign-v2 .bio-grid{grid-template-columns:1fr;gap:12px}
+ .redesign-v2 .bio-photo{width:min(100%,500px);aspect-ratio:4/4.2;margin-bottom:30px;border-width:7px;box-shadow:10px 10px 0 var(--yellow);order:1}
+ .redesign-v2 .bio-info h1{font-size:clamp(2.7rem,11vw,5.2rem)!important;line-height:.98}
+ .redesign-v2 .bio-info .bio-role{font-size:.75rem}
+ .redesign-v2 .bio-info p{font-size:1rem}
+ .redesign-v2 .doc-head{padding:116px 0 47px}
+ .redesign-v2 .doc-head h1{font-size:clamp(2.05rem,9vw,4rem)!important;line-height:1.05}
+ .redesign-v2 .doc-head::after{opacity:.5}
+ .redesign-v2 .doc-body{padding:40px 0 70px}
+ .redesign-v2 .doc-list{padding:37px 0 65px}
+ .redesign-v2 .doc-item{padding-left:52px!important}
+ .redesign-v2 .doc-item h2{font-size:1.16rem}
+ .redesign-v2 .v2-doc-layout{display:block;padding:0 22px}
+ .redesign-v2 .v2-doc-layout>.wrap{padding:0}
+ .redesign-v2 .v2-doc-toc{position:relative;top:auto;max-height:none;display:flex;flex-flow:row wrap;gap:7px;border-top:2px solid var(--blue);padding:14px 0 24px}
+ .redesign-v2 .v2-doc-toc p{width:100%}
+ .redesign-v2 .v2-doc-toc a{max-width:100%;font-size:.75rem;padding:8px 10px;border:1px solid #ccc}
+ .redesign-v2 .doc-body h2{margin-top:30px}
+ .redesign-v2.v2-app .hero{min-height:590px!important;padding-top:140px!important}
+}
+@media(max-width:420px){
+ .redesign-v2 .hero .hero-tag{font-size:.875rem}
+ .redesign-v2 .hero-btns .btn{font-size:.75rem;padding:11px 11px}
+ .redesign-v2 .v2-hero-art{height:280px}
+ .redesign-v2 .v2-hero-graphic{height:280px}
+ .redesign-v2 .v2-graphic-glyph{font-size:13.625rem}
+ .redesign-v2 .piece-card{min-height:230px}
+ .redesign-v2 .bio-photo{aspect-ratio:1/1}
+ .redesign-v2 .doc-item{padding-left:45px!important}
+}
+@media(prefers-reduced-motion:reduce){.redesign-v2 *{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* Long show title never crosses into the editorial photo column. */
+@media(min-width:841px){.redesign-v2.v2-shows .hero h1{font-size:clamp(3.25rem,4.7vw,4.65rem)!important;letter-spacing:-.065em}}
+/* Film-backed performance pages: retain the muted playing video but add a
+   readable field even when Cloudinary/video poster isn't loaded offline. */
+.redesign-v2.v2-listen .hero,.redesign-v2.v2-instruction .hero{background:#101010;color:#ffffff}
+.redesign-v2.v2-listen .hero h1,.redesign-v2.v2-instruction .hero h1{color:#ffffff}
+.redesign-v2.v2-listen .hero h1 .bk,.redesign-v2.v2-instruction .hero h1 .bk{color:var(--yellow)}
+.redesign-v2.v2-listen .hero .hero-eyebrow,.redesign-v2.v2-instruction .hero .hero-eyebrow{color:var(--yellow)}
+.redesign-v2.v2-listen .hero .eyebrow::before,.redesign-v2.v2-listen .hero .eyebrow::after,.redesign-v2.v2-instruction .hero .eyebrow::before,.redesign-v2.v2-instruction .hero .eyebrow::after{color:#fff}
+.redesign-v2.v2-listen .hero .dir,.redesign-v2.v2-instruction .hero .dir{color:#e3e3e3}
+.redesign-v2.v2-listen .hero .dir strong,.redesign-v2.v2-instruction .hero .dir strong{color:#fff}
+.redesign-v2.v2-listen .hero .hero-tag,.redesign-v2.v2-instruction .hero .hero-tag{color:#dbdbdb}
+.redesign-v2.v2-listen .hero .note,.redesign-v2.v2-instruction .hero .note{color:#c5c5c5}
+.redesign-v2.v2-listen .hero .v2-hero-index,.redesign-v2.v2-instruction .hero .v2-hero-index{color:var(--yellow)}
+.redesign-v2.v2-listen .hero-btns .btn-line,.redesign-v2.v2-instruction .hero-btns .btn-line{color:#fff;border-color:#fff}
+.redesign-v2.v2-listen .hero-video-bg,.redesign-v2.v2-instruction .hero-video-bg{opacity:.16!important;filter:none}
+.redesign-v2.v2-listen .hero-overlay,.redesign-v2.v2-instruction .hero-overlay{background:transparent!important;pointer-events:none}
+.redesign-v2.v2-stories .hero-video-bg{opacity:.06!important;filter:none}
+.redesign-v2.v2-stories .hero-overlay{background:transparent!important;pointer-events:none}
+.redesign-v2.v2-stories .hero .hero-eyebrow{color:var(--blue)}
+.redesign-v2.v2-stories .hero .dir strong{color:#111}
+.redesign-v2.v2-stories .hero .note{color:#555}
+/* A deliberately exceptional extra-long single word, kept outside the artwork. */
+@media(min-width:841px){.redesign-v2.v2-tehnika-vozduhoplavaniya .hero h1{font-size:clamp(2.8rem,4.70vw,4.3rem)!important}}
+/* PWA has its own 560px layout; keep its wordmark inside that rail in both languages. */
+.redesign-v2.v2-app .hero h1{font-size:clamp(2.35rem,4.4vw,4rem)!important;overflow-wrap:anywhere;letter-spacing:-.06em}
+/* Exception states: visibly branded but no misleading action. */
+.redesign-v2.v2-error{background:var(--yellow)!important}
+.redesign-v2.v2-error nav{border-bottom:2px solid #121212}
+.redesign-v2.v2-error main .code{font-size:clamp(9rem,21vw,19rem);line-height:.8;color:var(--blue);opacity:1;text-shadow:8px 8px 0 #bbb;margin-bottom:25px}
+.redesign-v2.v2-error main h1{font-size:clamp(1.5rem,5vw,3.6rem);letter-spacing:-.045em}
+.redesign-v2.v2-error main p{color:#222}
+.redesign-v2.v2-error main .btn-blue{background:#111;color:#fff}
+.redesign-v2.v2-error main .btn-outline{border-color:#111}
+.redesign-v2.v2-offline{background:#111!important}
+.redesign-v2.v2-offline .mark{font-size:clamp(5rem,22vw,12rem);letter-spacing:-.1em;color:var(--yellow);-webkit-text-stroke:3px var(--blue)}
+.redesign-v2.v2-offline h1{font-size:clamp(1.3rem,5vw,2.5rem);font-weight:900;letter-spacing:-.05em;margin-bottom:12px}
+.redesign-v2.v2-offline .btn{border:2px solid var(--yellow);color:var(--yellow);font-weight:700}
+
+/* v2.1 — use the existing full-screen burger menu before the seven-item nav becomes cramped. */
+@media (min-width:841px) and (max-width:1120px){
+ .redesign-v2 .nav-links{display:none}
+ .redesign-v2 .burger{display:flex}
+}
+
+/* v2.1: Keep the extra-long Russian show title in two intentional lines on phones. */
+@media(max-width:840px){
+ .redesign-v2.v2-tehnika-vozduhoplavaniya[data-v2-language="ru"] .hero h1{
+  font-size:clamp(1.45rem,6.2vw,2.55rem)!important;
+  letter-spacing:-.07em;
+  line-height:1.08;
+  word-break:normal;
+  overflow-wrap:normal;
+  hyphens:none;
+ }
+}
+
+/* Сезон 2026. Сохраняем имена переменных v49 для шаблонов. */
+:root{--wine:#111111;--blush:#e4e4e4}
+.redesign-v2 .nav-in,.redesign-v2 .wrap{max-width:1560px}
+.redesign-v2 .nav-in{min-height:84px;padding-inline:4.5vw}
+.redesign-v2>nav{border-color:#dbdbdb}
+.redesign-v2 .logo,.v2-home .hero h1{font-family:Playfair,Georgia,serif;text-transform:lowercase;letter-spacing:-.06em;font-weight:700}
+.redesign-v2 .logo{color:var(--wine);font-size:1.9rem;line-height:1.25}
+.redesign-v2 .nav-links a{font:500 clamp(0.8125rem,1.05vw,1rem)/1.35 Inter,sans-serif;letter-spacing:-.015em;text-transform:none}
+.redesign-v2 .nav-links a[href*="tickets/"]{border-radius:40px;padding:12px 23px}
+.redesign-v2 .nav-links{gap:clamp(16px,2.1vw,38px)}
+.redesign-v2.v2-home .hero{max-width:1680px;margin:auto;padding:116px 4.5vw 36px!important;display:grid;grid-template-columns:1fr 1fr;gap:4.5vw;min-height:0!important;align-items:center}
+.redesign-v2.v2-home .hero-content{padding:0;min-width:0;max-width:none}
+.redesign-v2.v2-home .hero h1{font-size:min(10.3vw,10.5rem)!important;letter-spacing:-.08em;line-height:1.15;color:var(--wine);margin:-.2em 0 .26em -.035em}
+.redesign-v2.v2-home .hero .hero-eyebrow{font:500 clamp(.75rem,.94vw,0.875rem)/1.6 Inter,sans-serif;color:var(--ink);letter-spacing:.1em;opacity:1;animation:none;display:flex;align-items:center;gap:13px;margin:0 0 1.65rem}
+.redesign-v2.v2-home .hero .hero-eyebrow:before{content:"";height:1px;width:2.5rem;background:var(--wine);margin:0;flex-shrink:0}
+.redesign-v2.v2-home .hero .hero-eyebrow:after{content:none}
+.redesign-v2.v2-home .hero .hero-tag{font-size:clamp(1rem,1.37vw,1.375rem);line-height:1.58;letter-spacing:-.018em;color:#393939;max-width:26em;margin:0 0 2.4rem}
+.redesign-v2 .hero .hero-tag strong a{text-underline-offset:.2em}
+.redesign-v2 .hero-btns .btn{font:550 0.9375rem/1.35 Inter,sans-serif;letter-spacing:-.015em;text-transform:none;border-radius:32px;display:inline-flex;align-items:center;justify-content:center;gap:22px;padding:15px 23px}
+.redesign-v2 .hero-btns .btn span{font:1.25rem/1 Arial,sans-serif}
+.cover{position:relative;margin:0;min-width:0;overflow:hidden;background:#eeeeee;border-radius:2px}
+.cover-link{display:block;height:clamp(510px,70svh,810px);min-height:min(42vw,730px)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 61%;filter:none}
+.cover img[src*="ierarhiya"]{object-position:center 25%}
+.cover img[src*="ritual"]{object-position:center 27%}
+.cover-caption{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;padding:70px 26px 22px;background:linear-gradient(transparent,rgba(0,0,0,.67));pointer-events:none;color:white;gap:10px}
+.cover-caption>*{pointer-events:auto}
+.cover-buttons,.cover-title{display:flex;align-items:center;gap:9px}
+.cover-title{text-decoration:none;min-height:44px;font-weight:550;font-size:1.125rem;gap:20px}
+.cover-title small{font:0.8125rem/1.4 monospace;letter-spacing:.03em}
+.cover-buttons button{width:46px;height:46px;border:1px solid #fff9;border-radius:50%;background:#00000044;color:#fff;font:1.5rem/1 Arial;cursor:pointer}
+.cover-caption :focus-visible{outline-color:white!important}
+@media(hover:hover){.cover-buttons button:hover{background:#fff;color:var(--wine)}.redesign-v2 .hero-btns .btn-solid:hover{background:var(--ink);color:var(--paper)}}
+.redesign-v2.v2-home .marquee{background:var(--wine);color:#ffffff;padding:16px 0;border:none}
+.redesign-v2.v2-home .marquee span{font:500 0.8125rem/1.5 Inter,sans-serif;letter-spacing:.12em}
+.redesign-v2.v2-home .marquee span:after{color:var(--blush);content:"✳";margin-left:48px}
+.redesign-v2 .hero h1,.redesign-v2 .bio-info h1,.redesign-v2 .doc-head h1,.redesign-v2 h2{overflow-wrap:anywhere}
+.redesign-v2 .bio-info,.redesign-v2 .hero-content,.redesign-v2 .rep-mid{min-width:0}
+
+.redesign-v2 .v2-photo-strap{color:#1d1d1d}
+.redesign-v2 .v2-photo-frame,.redesign-v2 .bio-photo{border-width:3px}
+.redesign-v2 .m-menu{background:var(--wine);color:var(--paper)}
+.redesign-v2 .m-menu-foot{color:#dfdfdf}
+.redesign-v2 .aud-star.on{color:var(--wine)}
+.redesign-v2 #cookie-banner{background:#191919;color:var(--paper);border-color:#595959}
+.redesign-v2 #cookie-banner .cookie-btn-accept{background:var(--blush);border-color:var(--blush);color:var(--ink)}
+.redesign-v2 .v2-hero-graphic{color:var(--ink)}
+.redesign-v2.v2-tickets .hero .v2-hero-art{pointer-events:none}
+@media(min-width:841px){
+.redesign-v2:not(.v2-home) .hero .hero-content{padding-right:48%}
+.redesign-v2:not(.v2-home) .hero h1{font-size:min(5.45vw,5.125rem)!important}
+.redesign-v2:is(.v2-shows,.v2-instruction,.v2-serebryanye-oblaka,.v2-prichitaniya,.v2-listen,.v2-stories) .hero h1{font-size:min(4.5vw,4.25rem)!important}
+.redesign-v2.v2-tehnika-vozduhoplavaniya .hero h1{font-size:min(4.14vw,4rem)!important}
+.redesign-v2.v2-tickets .hero .hero-content{padding-right:39%}
+}
+@media(max-width:840px){
+.redesign-v2 .nav-in{min-height:64px;padding:9px 5vw}
+.redesign-v2 .logo{font-size:1.6rem}
+.redesign-v2.v2-home .hero{display:flex;align-items:stretch;padding:98px 5vw 22px!important;gap:26px}
+.redesign-v2.v2-home .hero h1{font-size:min(20.3vw,7.625rem)!important;margin:0 0 .24em -.035em}
+.redesign-v2.v2-home .hero .hero-eyebrow{margin-bottom:6px;letter-spacing:.065em;font-size:clamp(.75rem,2.5vw,0.75rem);gap:8px}
+.redesign-v2.v2-home .hero .hero-eyebrow:before{width:5vw}
+.redesign-v2.v2-home .hero .hero-tag{font-size:clamp(0.9375rem,3.8vw,1.125rem);line-height:1.48;margin-bottom:20px;max-width:35em}
+.redesign-v2 .hero-btns .btn{font-size:0.875rem;min-height:46px;padding:12px 16px;gap:12px}
+.cover-link{height:clamp(300px,92vw,545px)}
+.cover-caption{padding:52px 14px 14px}
+.cover-title{font-size:1rem;gap:10px}
+.cover-title small{font-size:.75rem}
+.cover-buttons button{width:44px;height:44px}
+.redesign-v2.v2-tickets .hero .hero-content{padding:0 20px}
+.redesign-v2.v2-tickets .hero{padding:100px 0 24px!important;min-height:0!important}
+.redesign-v2.v2-tickets .hero .v2-hero-art{display:none}
+.redesign-v2.v2-tickets .hero h1{font-size:10vw!important}
+.redesign-v2.v2-shows .hero h1{font-size:8.7vw!important}
+.redesign-v2 .piece-hero h1{font-size:13vw!important}
+}
+@media(max-width:370px){.redesign-v2.v2-home .hero-btns .btn{font-size:0.8125rem;gap:6px;padding:11px 12px}}
+@media(max-width:1120px){body.redesign-v2 .burger{display:flex}body.redesign-v2 .nav-links{display:none}}
+.redesign-v2.v2-home .hero h1{letter-spacing:-.043em;font-size:min(10vw,10.0625rem)!important}
+.redesign-v2 .logo{letter-spacing:-.04em}
+.redesign-v2 .hero-btns .btn span,.redesign-v2.v2-home .marquee span:after{font-family:Inter,system-ui,sans-serif}
+.redesign-v2.v2-home .marquee span:after{content:"◆";font-size:.75rem}
+@media(max-width:840px){.redesign-v2.v2-home .hero h1{font-size:min(19.2vw,7.25rem)!important}}
+@media(max-width:1120px){body.redesign-v2:not(:has(.m-menu)) .nav-links{display:flex}}
+
+.redesign-v2:is(.v2-bot,.v2-cookies,.v2-oferta,.v2-privacy,.v2-security-measures,.v2-visiting-rules) .doc-head{border-bottom:5px solid var(--blush)}
+.v2-gogol .hero h1,.v2-balalaykmi .hero h1{max-width:11em}
+.v2-gender .piece-hero-bg img{object-position:center 55%}
+.redesign-v2 .cover img{display:block}
+@media(min-width:1121px) and (max-width:1230px){.redesign-v2 .nav-links{gap:16px}.redesign-v2 .nav-in{padding-inline:3vw}}
+@media(max-width:370px){.redesign-v2.v2-home .hero .hero-eyebrow{letter-spacing:.02em}}
+.v2-yulia-bychkova .bio-photo img{object-position:center 35%}
+
+.redesign-v2 .foot-logo,.redesign-v2 .foot-logo .bk{font-family:Playfair,Georgia,serif;letter-spacing:-.04em;color:var(--blush)}
+.redesign-v2 .v2-photo-mark{font-family:Georgia,serif;line-height:1;font-weight:700}
+.redesign-v2 .v2-photo-strap{top:auto;bottom:18px}
+.redesign-v2.v2-shows .v2-photo-strap{right:10px;bottom:20px}
+.redesign-v2 .m-menu a,.redesign-v2 .m-menu .bk{color:var(--paper)}
+.redesign-v2 .m-menu a:focus-visible{outline-color:var(--blush)}
+.redesign-v2 .v2-doc-toc a{min-height:44px;display:flex;align-items:center}
+.redesign-v2 .btn,.redesign-v2 input,.redesign-v2 textarea{accent-color:var(--wine)}
+@media(max-width:840px){.redesign-v2 .hero-btns .btn{min-height:46px}.redesign-v2 .btn:not(.hero-btns .btn){font-size:.8125rem}}
+@media(max-width:355px){
+  .redesign-v2 .piece-grid{grid-template-columns:minmax(0,1fr)}
+  .redesign-v2 .piece-card{width:100%;min-width:0;aspect-ratio:auto;padding:20px;min-height:230px}
+}
+.redesign-v2 .piece-card{max-width:100%;min-width:0}
+.redesign-v2 .hero-btns .btn,.redesign-v2 .rep-item{overflow-wrap:anywhere}
+
+/* Афиша компании и состояния кассы AELITA */
+.v2-tickets #events-list {scroll-margin-top:100px}
+.v2-tickets .ticket-head {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:20px;gap:6px 20px}
+.redesign-v2.v2-tickets .ticket-head h2 {font:700 clamp(1.65rem,3vw,2.4rem)/1.18 Playfair,Georgia,serif;letter-spacing:-.03em;color:var(--ink);margin:0}
+.ticket-head a {font-size:1rem;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:5px;color:var(--blue)}
+.redesign-v2.v2-tickets .no-events[hidden]{display:none}
+.v2-tickets .auto-event {gap:24px;padding:26px 0;grid-template-columns:145px minmax(0,1fr) auto;overflow-wrap:anywhere}
+.v2-tickets .auto-event .ev-date {font:700 2.45rem/1.1 Inter,Arial,sans-serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.v2-tickets .auto-event .ev-date small {font:400 .85rem/1.4 Inter,Arial,sans-serif;letter-spacing:0;color:var(--ink)}
+.v2-tickets .auto-event .ev-info h3 {font-size:clamp(1.35rem,2.5vw,2rem);line-height:1.16;margin-bottom:.3em}
+.v2-tickets .auto-event .ev-info p {line-height:1.45;font-size:1rem;color:var(--ink)}
+.v2-tickets .auto-event .ev-info p.fest {font:600 .93rem/1.5 Inter,Arial,sans-serif;color:var(--blue);text-transform:none;letter-spacing:0;margin-top:8px}
+.v2-tickets .auto-event .btn {padding:14px 20px;min-height:46px;white-space:normal;text-align:center;justify-content:center}
+.v2-tickets .auto-event .btn-solid {background:var(--blue);border-color:var(--blue);color:white}
+@media(max-width:850px){
+ .v2-tickets .auto-event{grid-template-columns:1fr;gap:12px}
+ .v2-tickets .auto-event .ev-date{display:flex;align-items:center;gap:12px;font-size:1.8rem}
+ .v2-tickets .auto-event .ev-date small{margin:0}
+ .v2-tickets .auto-event .ev-actions{align-items:flex-start}
+ .v2-tickets .auto-event .ev-actions a{width:100%}
+}
+
