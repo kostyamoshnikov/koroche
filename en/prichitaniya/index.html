@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#141414">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,10 +30,7 @@
 <meta name="twitter:title" content="Lamenting for Myself — {koroche}">
 <meta name="twitter:description" content="“Lamenting for Myself” is a therapeutic dance performance by Yulia Bychkova. About helping not just a loved one, but yourself, get through hard times. Inspired by the folk genre of lament.">
 <meta name="twitter:image" content="https://koroche-dance.ru/assets/img/logo-black.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/style.css?v=34">
+<link rel="stylesheet" href="../../assets/style.css?v=42">
 <!-- Structured data -->
 <script type="application/ld+json">
 {
@@ -72,8 +69,10 @@
   ]
 }
 </script>
+<noscript><style>@media(max-width:1120px){body.redesign-v2 > nav{position:static}.nav-in{flex-wrap:wrap}body.redesign-v2 .nav-in .nav-links{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;order:3}body.redesign-v2 .nav-in .burger{display:none}}</style></noscript>
+<script defer src="../../assets/stage.js?v=42"></script>
 </head>
-<body>
+<body data-v2-page="prichitaniya" data-v2-language="en" class="redesign-v2 v2-prichitaniya">
 <a class="skip-link" href="#main">Skip to content</a>
 <nav>
   <div class="nav-in">
@@ -87,7 +86,7 @@
       <a href="../contacts/">Contact</a>
     </div>
     <a href="../../prichitaniya/" class="lang-switch" style="opacity:.6">RU</a>
-    <button class="burger" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">
+    <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mMenu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -101,7 +100,7 @@
     <h1 style="font-size:clamp(1.625rem,7vw,5.75rem)">Lam<span class="bk">e</span>nting for Myself</h1>
     <p class="dir">Dance performance — <strong><a href="../yulia-bychkova/" style="color:inherit">Yulia Bychkova</a></strong></p>
     <div class="hero-btns">
-      <a class="btn btn-solid" href="https://t.me/koroche_dance" target="_blank" rel="noopener">Get notified about new dates</a>
+      <a class="btn btn-solid" href="../tickets/">Schedule and tickets</a>
       <a class="btn btn-line" href="../index.html#repertoire">Full repertoire</a>
     </div>
   </div>
@@ -113,8 +112,8 @@
       <h2>About the project</h2>
       <span class="sec-num mono">{ 01 / CONCEPT }</span>
     </div>
-    <p class="reveal" style="font-size:1.1875rem;color:#2A2824;max-width:64ch;line-height:1.75">Is feeling sorry for yourself really a weakness? It can feel like we're constantly expected to be strong. In Yulia Bychkova's dance performance “Lamenting for Myself”, we learn how to help not just a loved one, but ourselves, get through hard times.</p>
-    <p class="reveal" style="font-size:1.1875rem;color:#2A2824;max-width:64ch;line-height:1.75;margin-top:20px">Laments are a folk poetic genre tied to grief and loss. They gave people a way to share another's feelings and grow stronger through it.</p>
+    <p class="reveal" style="font-size:1.1875rem;color:#282828;max-width:64ch;line-height:1.75">Is feeling sorry for yourself really a weakness? It can feel like we're constantly expected to be strong. In Yulia Bychkova's dance performance “Lamenting for Myself”, we learn how to help not just a loved one, but ourselves, get through hard times.</p>
+    <p class="reveal" style="font-size:1.1875rem;color:#282828;max-width:64ch;line-height:1.75;margin-top:20px">Laments are a folk poetic genre tied to grief and loss. They gave people a way to share another's feelings and grow stronger through it.</p>
   </div>
 </section>
 
@@ -124,9 +123,9 @@
       <h2>Upcoming shows</h2>
       <span class="sec-num mono grey">{ 02 / SCHEDULE }</span>
     </div>
-    <div class="no-shows reveal" style="background:#141414;border-color:rgba(250,250,247,.15)">
-      <p style="color:#B4B4AE">No upcoming shows yet. Subscribe — we'll be the first to tell you about new dates.</p>
-      <a class="btn btn-line" href="https://t.me/koroche_dance" target="_blank" rel="noopener" style="border-color:var(--paper);color:var(--paper)">Get notified about new dates</a>
+    <div class="no-shows reveal" style="background:#141414;border-color:rgba(255,255,255,.15)">
+      <p style="color:#b4b4b4">Check the schedule for upcoming dates. Tickets are sold by AELITA.</p>
+      <a class="btn btn-line" href="../tickets/" style="border-color:var(--paper);color:var(--paper)">Schedule and tickets</a>
     </div>
   </div>
 </section>
@@ -138,7 +137,7 @@
       <span class="sec-num mono">{ REPERTOIRE }</span>
     </div>
     <div class="other-grid reveal">
-      <a class="other-card" href="../listen/"><span class="tag">Dance show</span><h3>Listen!</h3><p>An interactive journey through personal feelings. 12+</p></a>
+      <a class="other-card" href="../listen/"><span class="tag">Dance performance</span><h3>Listen!</h3><p>An interactive journey through personal feelings. 12+</p></a>
       <a class="other-card" href="../stories/"><span class="tag">Physical theatre</span><h3>Stories. Of the Earthly and the Heavenly</h3><p>New Stage of the Alexandrinsky Theatre. 12+</p></a>
       <a class="other-card" href="../shows/"><span class="tag">Premiered</span><h3>Archaeology of the Human</h3><p>An evening of short-form contemporary dance. 12+</p></a>
     </div>
@@ -149,6 +148,7 @@
   <div class="wrap">
     <div class="sec-head reveal"><h2>Audience reviews</h2></div>
     <div id="aud-reviews-list"></div>
+    <noscript><p><a href="../contacts/">Contact the team</a></p></noscript>
     <div id="aud-reviews-form-host"></div>
   </div>
 </section>
@@ -168,6 +168,7 @@
         <a href="../index.html#about">About</a>
         <a href="../index.html#repertoire">Repertoire</a>
         <a href="../yulia-bychkova/">Yulia Bychkova</a>
+        <a href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_prichitaniya" target="_blank" rel="noopener noreferrer">Yulia Bychkova’s website</a>
         <a href="../contacts/">Contact</a>
         <a href="../app/">App</a>
       </div>
@@ -192,15 +193,15 @@
   </div>
 </footer>
 
-<div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Navigation">
+<div class="m-menu" id="mMenu" aria-label="Navigation">
   <nav>
-    <a href="../tickets/" onclick="toggleMenu()">Schedule</a>
-    <a href="../index.html#about" onclick="toggleMenu()">Company</a>
-    <a href="../index.html#repertoire" onclick="toggleMenu()">Repertoire</a>
-    <a href="../shows/" onclick="toggleMenu()">Archaeology of the Human</a>
-    <a href="../yulia-bychkova/" onclick="toggleMenu()">Bychkova</a>
-    <a href="../contacts/" onclick="toggleMenu()">Contact</a>
-    <a href="../../prichitaniya/" class="lang-switch" onclick="toggleMenu()">RU — Russian version</a></nav>
+    <a href="../tickets/">Schedule</a>
+    <a href="../index.html#about">Company</a>
+    <a href="../index.html#repertoire">Repertoire</a>
+    <a href="../shows/">Archaeology of the Human</a>
+    <a href="../yulia-bychkova/">Bychkova</a>
+    <a href="../contacts/">Contact</a>
+    <a href="../../prichitaniya/" class="lang-switch">RU — Russian version</a></nav>
   <div class="m-menu-foot">{koroche} · an unorganized dance company</div>
 </div>
 
@@ -208,11 +209,10 @@
 <!-- Mobile CTA bar -->
 <div class="mob-cta hidden" id="mob-cta">
   <span class="mob-cta-title">“Lamenting for Myself”</span>
-  <a class="mob-cta-btn solid" href="https://t.me/koroche_dance" target="_blank" rel="noopener">Get notified about new dates</a>
+  <a class="mob-cta-btn solid" href="../tickets/">Schedule and tickets</a>
 </div>
 
 <div class="tg-widget" id="tg-widget">
-  <div class="tg-bubble" id="tg-bubble">Message us — the bot replies instantly</div>
   <a class="tg-btn" href="https://t.me/koroche_dance_bot" target="_blank" rel="noopener" aria-label="Message on Telegram">
     <svg viewbox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.093 13.68l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.88h.219z"></path></svg>
     Message us
@@ -220,18 +220,18 @@
 </div>
 
 <!-- Cookie Banner -->
-<div id="cookie-banner">
+<div id="cookie-banner" hidden>
   <p>Analytics counters start only if you click “Accept”. Details are in the <a href="../cookies/">cookie policy</a> and <a href="../privacy/">privacy policy</a>.</p>
   <div class="cookie-actions">
-    <button class="cookie-btn cookie-btn-more" onclick="window.location.href='../cookies/'">Learn more</button>
-    <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Accept</button>
+    <button type="button" class="cookie-btn cookie-btn-more" onclick="declineCookies()">Essential only</button>
+    <button type="button" class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Accept</button>
   </div>
 </div>
-<button id="back-to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="back-to-top" aria-label="Back to top" type="button">↑</button>
 
-<script src="/assets/analytics-events.js?v=34"></script>
-<script src="../../assets/main.js?v=34"></script>
-<script src="../../assets/reviews.js?v=34"></script>
+<script src="/assets/analytics-events.js?v=42"></script>
+<script src="../../assets/main.js?v=42"></script>
+<script src="../../assets/reviews.js?v=42"></script>
 <script>KorocheReviews.init('prichitaniya');</script>
 </body>
 </html>

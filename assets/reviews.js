@@ -1,96 +1,28 @@
-// {короче} — отзывы зрителей.
-// Идея и код — с сайта AELITA PRODUCTION (партнёр, тот же юрлицо), см.
-// AELITA_pack-v123, Site/assets/reviews.js. Портировано почти без
-// изменений — поменялись домен API, TG_WORKER (тот же адрес, что уже
-// использует форма на /tickets/), палитра классов .aud-* берёт цвета
-// из style.css сама, отдельно поменять было нечего.
-//
-// Один модуль на все страницы спектаклей: рендерит уже опубликованные
-// отзывы (fetch к Code.gs-веб-приложению, см. _tools/reviews/) и
-// отправляет новые через форму. Каждая страница спектакля просто
-// вызывает KorocheReviews.init('slug-спектакля') один раз.
-//
-// Не путать с существующими .review/.review-text/.review-author —
-// те держат отобранные вручную цитаты (см. главную и страницы Сюжетов/
-// Инструкции), это другая, отдельная штука: пользовательские отзывы,
-// собираемые формой. Классы здесь специально с префиксом aud-
-// («audience»), чтобы не пересекаться со старыми — оба блока могут
-// сосуществовать на одной странице без конфликта.
-//
-// С автопубликацией (см. _tools/reviews/Code.gs, портировано из
-// ReviewsBot Николая Балашова, pack-v70, тем же путём, что и остальной
-// файл — из AELITA): чистый по спам-фильтру отзыв публикуется сразу на
-// бэкенде, подозрительный — ждёт ручной модерации. Ответ Apps Script
-// непрозрачен для fetch() без preflight (см. комментарий ниже про
-// бэклог) — клиент не может достоверно узнать, какой из двух случаев
-// произошёл, поэтому текст «спасибо» намеренно не утверждает ни того,
-// ни другого.
-
+// Опубликованные отзывы и форма спектакля. Настройка в _tools/reviews/README.md.
 (function () {
   'use strict';
 
-  // Заполняется после деплоя веб-приложения (_tools/reviews/Code.gs) —
-  // см. _tools/reviews/README.md, шаг 4.
   var REVIEWS_API_URL = 'https://script.google.com/macros/s/ВСТАВЬТЕ_ID_ПОСЛЕ_ДЕПЛОЯ/exec';
-
-  // ── Подстраховка на случай недоступности Apps Script ──
-  // Ответ Apps Script Web App непрозрачен для fetch() без preflight
-  // (см. комментарий у самой отправки ниже) — отличить «дошло, но
-  // Apps Script упал внутри» от «дошло и всё нормально» с клиента
-  // нельзя. НО полный сетевой отказ (адрес недоступен, DNS, оффлайн)
-  // — отличим: fetch() в этом случае РЕЖЕКТИТСЯ, не просто даёт
-  // непрозрачный ответ. Именно эту, самую частую причину («таблица не
-  // подключена» — опечатка в URL, деплой ещё не сделан, временно
-  // недоступен) и подстраховываем: при сетевом отказе — сохраняем
-  // отзыв в localStorage вместо того, чтобы потерять его молча;
-  // при следующем заходе на любую страницу спектакля с отзывами —
-  // пробуем дослать то, что скопилось (до 10 последних).
-  var REVIEWS_BACKLOG_KEY = 'koroche_reviews_backlog';
-  var REVIEWS_BACKLOG_MAX = 10;
-
-  function reviewsBacklogGet() {
-    try { return JSON.parse(localStorage.getItem(REVIEWS_BACKLOG_KEY) || '[]'); }
-    catch (e) { return []; }
-  }
-  function reviewsBacklogSet(list) {
-    try { localStorage.setItem(REVIEWS_BACKLOG_KEY, JSON.stringify(list)); }
-    catch (e) { /* localStorage может быть недоступен (приватный режим и т.п.) — тихо игнорируем */ }
-  }
-  function reviewsBacklogPush(payload) {
-    var list = reviewsBacklogGet();
-    list.push({ payload: payload, ts: Date.now() });
-    while (list.length > REVIEWS_BACKLOG_MAX) list.shift();
-    reviewsBacklogSet(list);
-  }
-  // Пробует дослать всё, что скопилось, старое → новое, останавливаясь
-  // на первом же сетевом отказе (значит по-прежнему недоступно — нет
-  // смысла долбить остальное в эту же попытку).
-  function reviewsBacklogFlush() {
-    var list = reviewsBacklogGet();
-    if (!list.length) return;
-    var i = 0;
-    function next() {
-      if (i >= list.length) { reviewsBacklogSet([]); return; }
-      fetch(REVIEWS_API_URL, { method: 'POST', body: JSON.stringify(list[i].payload) })
-        .then(function () { i++; next(); })
-        .catch(function () { reviewsBacklogSet(list.slice(i)); }); // недосланное — оставляем в очереди
-    }
-    next();
-  }
-  reviewsBacklogFlush(); // пробуем при каждой загрузке страницы с отзывами
-
-  // Тот же вебхук, что уже использует форма на /tickets/ (sendTelegram
-  // там же) — мгновенное уведомление админу прямо с фронтенда (Code.gs
-  // шлёт то же самое вторым, серверным путём, см. комментарий в Code.gs).
-  var TG_WORKER = 'https://withered-glade-64b6.kostyamoshnikov.workers.dev';
-
-  var LANG = /^\/en\//.test(location.pathname) ? 'en' : 'ru';
+  var LEGACY_BACKLOG_KEY = 'koroche_reviews_backlog';
+  var LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'ru';
 
   var TEXT = {
     ru: {
       empty: 'Пока нет опубликованных отзывов — станьте первым.',
       loading: 'Загружаем отзывы…',
       formTitle: 'Оставить отзыв',
+      ratingLabel: 'Оценка',
+      outOfFive: 'из 5',
+      unconfigured: 'Приём отзывов на сайте пока не подключён.',
+      loadError: 'Отзывы сейчас недоступны.',
+      retry: 'Повторить загрузку',
+      sendError: 'Сервер не подтвердил приём. Отзыв остался в форме. Повторите отправку с теми же данными.',
+      published: 'Отзыв опубликован.',
+      pending: 'Отзыв принят. Он появится после модерации.',
+      previous: 'Есть отзыв из предыдущей версии. Восстановите текст и проверьте его перед отправкой.',
+      restore: 'Восстановить отзыв',
+      contact: 'Написать нам',
+
       namePh: 'Ваше имя',
       textPh: 'Что вам запомнилось?',
       consent: 'Согласен(на) на публикацию отзыва на сайте',
@@ -98,7 +30,6 @@
       submit: 'Отправить отзыв',
       sending: 'Отправляем…',
       thanksTitle: 'Спасибо!',
-      thanksBody: 'Отзыв отправлен. Если в нём не нашлось признаков спама — он уже опубликован, иначе появится после проверки.',
       errName: 'Укажите имя',
       errText: 'Текст отзыва — от 10 до 2000 символов',
       errRating: 'Поставьте оценку',
@@ -109,6 +40,18 @@
       empty: 'No published reviews yet — be the first.',
       loading: 'Loading reviews…',
       formTitle: 'Leave a review',
+      ratingLabel: 'Rating',
+      outOfFive: 'out of 5',
+      unconfigured: 'Reviews are not available on the site yet.',
+      loadError: 'Reviews are temporarily unavailable.',
+      retry: 'Try loading again',
+      sendError: 'The server did not confirm receipt. Your review is still in the form. Try again with the same details.',
+      published: 'Your review is published.',
+      pending: 'Your review was received and will appear after moderation.',
+      previous: 'A review from an earlier version is available. Restore and check it before sending.',
+      restore: 'Restore review',
+      contact: 'Contact us',
+
       namePh: 'Your name',
       textPh: 'What stayed with you?',
       consent: 'I agree to have my review published on the site',
@@ -116,7 +59,6 @@
       submit: 'Submit review',
       sending: 'Sending…',
       thanksTitle: 'Thank you!',
-      thanksBody: "Your review has been sent. If it didn't trip the spam filter, it's already live — otherwise it'll appear after a quick check.",
       errName: 'Please enter your name',
       errText: 'Review text — 10 to 2000 characters',
       errRating: 'Please give a rating',
@@ -185,7 +127,8 @@
     var html = '<div class="aud-reviews-grid">';
     reviews.forEach(function (r) {
       html += '<div class="aud-review-card">' +
-        '<div class="aud-stars">' + starsHtml(r.rating) + '</div>' +
+        '<div class="aud-stars" role="img" aria-label="' + Math.max(0, Math.min(5, Number(r.rating) || 0)) +
+          ' ' + t.outOfFive + '">' + starsHtml(r.rating) + '</div>' +
         '<p class="aud-review-text">' + esc(r.text) + '</p>' +
         '<p class="aud-review-name">' + esc(r.name) + '<span class="aud-review-date">' + esc(r.date) + '</span></p>' +
         '</div>';
@@ -195,90 +138,171 @@
     updateAggregateRatingSchema(reviews);
   }
 
-  function loadReviews(slug, container) {
-    container.innerHTML = '<p class="aud-reviews-empty">' + t.loading + '</p>';
-    fetch(REVIEWS_API_URL + '?slug=' + encodeURIComponent(slug))
-      .then(function (r) { return r.json(); })
-      .then(function (data) { renderReviews(container, data.reviews || []); })
-      .catch(function () { renderReviews(container, []); });
+  async function loadReviews(slug, container, formHost) {
+    container.textContent = t.loading;
+    try {
+      var response = await fetch(REVIEWS_API_URL + '?slug=' + encodeURIComponent(slug), {
+        cache: 'no-store', signal: AbortSignal.timeout(15000),
+      });
+      var data = await response.json();
+      if (!response.ok || !Array.isArray(data.reviews)) throw new Error('reviews_unavailable');
+      renderReviews(container, data.reviews);
+      if (formHost && !formHost.firstElementChild) {
+        if (data.protocol === 2) formHost.appendChild(buildForm(slug, container));
+        else formHost.appendChild(contactNotice(t.unconfigured));
+      }
+    } catch (err) {
+      container.replaceChildren(contactNotice(t.loadError));
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-line';
+      button.textContent = t.retry;
+      button.addEventListener('click', function () { loadReviews(slug, container, formHost); });
+      container.appendChild(button);
+    }
   }
 
-  function buildForm(slug) {
-    var wrap = document.createElement('div');
+  function contactNotice(text) {
+    var p = document.createElement('p');
+    p.className = 'aud-reviews-empty';
+    var link = document.createElement('a');
+    link.href = '../contacts/';
+    link.textContent = t.contact;
+    p.append(text + ' ', link);
+    return p;
+  }
+
+  function legacyReviews() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(LEGACY_BACKLOG_KEY) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch (err) { return []; }
+  }
+
+  function removeRecovered(item) {
+    try {
+      var remaining = legacyReviews().filter(function (saved) { return JSON.stringify(saved) !== item; });
+      if (remaining.length) localStorage.setItem(LEGACY_BACKLOG_KEY, JSON.stringify(remaining));
+      else localStorage.removeItem(LEGACY_BACKLOG_KEY);
+    } catch (err) { /* Хранилище недоступно. */ }
+  }
+
+  function buildForm(slug, container) {
+    var wrap = document.createElement('form');
     wrap.className = 'aud-review-form';
+    wrap.noValidate = true;
     wrap.innerHTML =
       '<h3>' + t.formTitle + '</h3>' +
       '<div class="aud-review-form-fields">' +
-        '<div class="aud-stars-input" id="aud-stars-input">' +
-          [1, 2, 3, 4, 5].map(function (i) { return '<span class="aud-star-btn" data-val="' + i + '">★</span>'; }).join('') +
-        '</div>' +
-        '<input type="text" class="aud-input ym-disable-keys" id="aud-name" placeholder="' + t.namePh + '" maxlength="80">' +
-        '<textarea class="aud-textarea ym-disable-keys" id="aud-text" placeholder="' + t.textPh + '" maxlength="2000" rows="4"></textarea>' +
-        '<label class="aud-consent"><input type="checkbox" id="aud-consent"> ' + t.consent + '</label>' +
-        '<label class="aud-consent"><input type="checkbox" id="aud-pd-consent"> ' + t.pdConsent + '</label>' +
-        '<p class="aud-error" id="aud-error" style="display:none"></p>' +
-        '<button class="btn btn-solid" id="aud-submit" type="button">' + t.submit + '</button>' +
-        // Honeypot: скрыто от людей (position off-screen), боты часто
-        // заполняют все поля формы вслепую — портировано из ReviewsBot
-        // Николая Балашова (pack-v70), тем же путём, что остальной файл.
-        '<input type="text" id="aud-website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">' +
+        '<fieldset class="aud-stars-input"><legend>' + t.ratingLabel + '</legend>' +
+          [1, 2, 3, 4, 5].map(function (i) {
+            return '<label class="aud-star-option"><input type="radio" name="rating" value="' + i +
+              '" aria-label="' + i + ' ' + t.outOfFive + '"><span class="aud-star-btn" aria-hidden="true">★</span></label>';
+          }).join('') +
+        '</fieldset>' +
+        '<label for="aud-name">' + t.namePh + '</label>' +
+        '<input type="text" class="aud-input ym-disable-keys" id="aud-name" autocomplete="name" maxlength="80" required>' +
+        '<label for="aud-text">' + t.textPh + '</label>' +
+        '<textarea class="aud-textarea ym-disable-keys" id="aud-text" maxlength="2000" rows="4" required></textarea>' +
+        '<label class="aud-consent"><input type="checkbox" id="aud-consent" required><span>' + t.consent + '</span></label>' +
+        '<label class="aud-consent"><input type="checkbox" id="aud-pd-consent" required><span>' + t.pdConsent + '</span></label>' +
+        '<p class="aud-error" id="aud-error" role="alert" hidden></p>' +
+        '<button class="btn btn-solid" id="aud-submit" type="submit">' + t.submit + '</button>' +
+        '<input type="text" id="aud-website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>' +
       '</div>' +
-      '<p class="aud-thanks" id="aud-thanks" style="display:none"><strong>' + t.thanksTitle + '</strong><br>' + t.thanksBody + '</p>';
+      '<p class="aud-thanks" id="aud-thanks" role="status" tabindex="-1" hidden></p>';
 
-    var rating = 0;
-    var starBtns = wrap.querySelectorAll('.aud-star-btn');
-    starBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        rating = Number(btn.getAttribute('data-val'));
-        starBtns.forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-val')) <= rating); });
+    var fields = wrap.querySelector('.aud-review-form-fields');
+    var starInputs = Array.from(wrap.querySelectorAll('input[name="rating"]'));
+    var nameInput = wrap.querySelector('#aud-name');
+    var textInput = wrap.querySelector('#aud-text');
+    var consentInput = wrap.querySelector('#aud-consent');
+    var dataConsent = wrap.querySelector('#aud-pd-consent');
+    var submit = wrap.querySelector('#aud-submit');
+    var error = wrap.querySelector('#aud-error');
+    var previous;
+    var requestId, submitted;
+    function updateStars() {
+      var checked = starInputs.find(function (input) { return input.checked; });
+      starInputs.forEach(function (input) {
+        input.nextElementSibling.classList.toggle('on', !!checked && Number(input.value) <= Number(checked.value));
       });
-    });
+    }
+    starInputs.forEach(function (input) { input.addEventListener('change', updateStars); });
 
-    var errorEl = wrap.querySelector('#aud-error');
-    function showError(msg) {
-      errorEl.textContent = msg;
-      errorEl.style.display = 'block';
+    var recoverable = legacyReviews().filter(function (item) { return item?.payload?.slug === slug; });
+    if (recoverable.length) {
+      var recovery = document.createElement('div');
+      var label = document.createElement('p');
+      label.textContent = t.previous;
+      recovery.appendChild(label);
+      recoverable.forEach(function (item, index) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-line';
+        button.textContent = t.restore + (recoverable.length > 1 ? ' ' + (index + 1) : '');
+        button.addEventListener('click', function () {
+          previous = JSON.stringify(item);
+          nameInput.value = item.payload.name || '';
+          textInput.value = item.payload.text || '';
+          starInputs.forEach(function (input) { input.checked = Number(input.value) === Number(item.payload.rating); });
+          updateStars();
+          textInput.focus();
+        });
+        recovery.appendChild(button);
+      });
+      fields.prepend(recovery);
     }
 
-    wrap.querySelector('#aud-submit').addEventListener('click', function () {
-      var name = wrap.querySelector('#aud-name').value.trim();
-      var text = wrap.querySelector('#aud-text').value.trim();
-      var consent = wrap.querySelector('#aud-consent').checked;
-      var pdConsent = wrap.querySelector('#aud-pd-consent').checked;
+    function showError(message, field) {
+      error.hidden = false;
+      error.textContent = message;
+      if (field) field.focus();
+    }
 
-      errorEl.style.display = 'none';
-      if (!name) return showError(t.errName);
-      if (text.length < 10 || text.length > 2000) return showError(t.errText);
-      if (!(rating >= 1 && rating <= 5)) return showError(t.errRating);
-      if (!pdConsent) return showError(t.errPdConsent);
-      if (!consent) return showError(t.errConsent);
-
-      var submitBtn = wrap.querySelector('#aud-submit');
-      submitBtn.disabled = true;
-      submitBtn.textContent = t.sending;
-
-      var payload = { slug: slug, name: name, rating: rating, text: text, consent: consent,
-        website: wrap.querySelector('#aud-website').value }; // honeypot
-
-      // Fire-and-forget к Apps Script: ответ CORS-непрозрачный при
-      // простом fetch без preflight, но данные долетают и пишутся в
-      // таблицу — это нормальный, ожидаемый режим для Apps Script
-      // Web App, не ошибка. Полный сетевой отказ (не «непрозрачно», а
-      // именно упавший fetch) — не теряем отзыв молча, кладём в
-      // localStorage-бэклог (см. reviewsBacklogPush выше).
-      fetch(REVIEWS_API_URL, { method: 'POST', body: JSON.stringify(payload) })
-        .catch(function () { reviewsBacklogPush(payload); });
-
-      // Резервное уведомление напрямую с фронтенда — тот же паттерн,
-      // что и у формы на /tickets/ (см. sendTelegram там же).
-      fetch(TG_WORKER, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: '[KOROCHE] Новый отзыв (' + slug + ') — на модерации\n\nИмя: ' + name + '\nОценка: ' + rating + '/5\n\n' + text.substring(0, 400) }),
-      }).catch(function () {});
-
-      wrap.querySelector('.aud-review-form-fields').style.display = 'none';
-      wrap.querySelector('#aud-thanks').style.display = 'block';
-      if (window.KOROCHE_track) window.KOROCHE_track('review_submit', { slug: slug, rating: rating });
+    wrap.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (submit.disabled) return;
+      var selected = starInputs.find(function (input) { return input.checked; });
+      var name = nameInput.value.trim();
+      var text = textInput.value.trim();
+      error.hidden = true;
+      if (!name) return showError(t.errName, nameInput);
+      if (text.length < 10 || text.length > 2000) return showError(t.errText, textInput);
+      if (!selected) return showError(t.errRating, starInputs[0]);
+      if (!consentInput.checked) return showError(t.errConsent, consentInput);
+      if (!dataConsent.checked) return showError(t.errPdConsent, dataConsent);
+      var payload = { slug: slug, name: name, rating: Number(selected.value), text: text,
+        consent: true, pdConsent: true, website: wrap.querySelector('#aud-website').value };
+      var content = JSON.stringify(payload);
+      if (submitted !== content) {
+        requestId = crypto.randomUUID();
+        submitted = content;
+      }
+      var controls = Array.from(fields.querySelectorAll('input, textarea, button'));
+      controls.forEach(function (input) { input.disabled = true; });
+      submit.textContent = t.sending;
+      try {
+        var response = await fetch(REVIEWS_API_URL, {
+          method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(20000),
+          body: JSON.stringify(Object.assign(payload, { requestId: requestId })),
+        });
+        var result = await response.json();
+        if (!response.ok || result.ok !== true || !result.id) throw new Error('review_unconfirmed');
+        if (previous) removeRecovered(previous);
+        fields.hidden = true;
+        var thanks = wrap.querySelector('#aud-thanks');
+        thanks.textContent = t.thanksTitle + ' ' + (result.published ? t.published : t.pending);
+        thanks.hidden = false;
+        thanks.focus();
+        if (result.published && container) loadReviews(slug, container, null);
+        if (window.KOROCHE_track) window.KOROCHE_track('review_submit', { slug: slug, rating: payload.rating });
+      } catch (err) {
+        showError(t.sendError);
+      } finally {
+        submit.textContent = t.submit;
+        controls.forEach(function (input) { input.disabled = false; });
+      }
     });
 
     return wrap;
@@ -286,10 +310,15 @@
 
   window.KorocheReviews = {
     init: function (slug) {
-      var listEl = document.getElementById('aud-reviews-list');
-      var formHost = document.getElementById('aud-reviews-form-host');
-      if (listEl) loadReviews(slug, listEl);
-      if (formHost) formHost.appendChild(buildForm(slug));
+      var list = document.getElementById('aud-reviews-list');
+      var host = document.getElementById('aud-reviews-form-host');
+      if (!list) return;
+      if (!REVIEWS_API_URL) {
+        list.replaceChildren(contactNotice(t.unconfigured));
+        return;
+      }
+      list.setAttribute('aria-live', 'polite');
+      loadReviews(slug, list, host);
     },
   };
 })();

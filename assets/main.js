@@ -27,44 +27,73 @@ if (marqueeEls.length && 'IntersectionObserver' in window) {
   marqueeEls.forEach(el => marqueeIO.observe(el));
 }
 
-// Mobile menu
-// koroche-v43: было `let scrollY` — глобальная переменная с тем же
-// именем, что window.scrollY, перекрывала его для всех скриптов страницы.
+// Мобильное меню: кнопка закрытия остаётся в шапке, фон исключён из Tab.
 let menuScrollY = 0;
+let menuBackground = [];
+const menuButton = document.querySelector('.burger');
+const mobileMenu = document.getElementById('mMenu');
 
-function toggleMenu(){
-  const btn = document.querySelector('.burger');
-  const menu = document.getElementById('mMenu');
-  if(!btn||!menu) return;
-  const isOpen = menu.classList.toggle('open');
-  btn.classList.toggle('open', isOpen);
-  btn.setAttribute('aria-expanded', isOpen);
+function toggleMenu(open = !mobileMenu?.classList.contains('open'), restoreFocus = true){
+  if (!menuButton || !mobileMenu || open === mobileMenu.classList.contains('open')) return;
+  mobileMenu.classList.toggle('open', open);
+  menuButton.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', open);
+  menuButton.setAttribute('aria-label', open
+    ? (KOROCHE_isEn() ? 'Close menu' : 'Закрыть меню')
+    : (KOROCHE_isEn() ? 'Menu' : 'Меню'));
+  if (open) menuScrollY = window.scrollY;
+  document.body.classList.toggle('menu-open', open);
 
-  if(isOpen){
-    menuScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-    document.body.style.position = 'fixed';
+  if (open) {
     document.body.style.top = `-${menuScrollY}px`;
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
+    const header = menuButton.closest('nav');
+    mobileMenu.style.top = header.getBoundingClientRect().height + 'px';
+    menuBackground = [...document.body.children, ...header.querySelector('.nav-in').children]
+      .filter(el => el !== header && el !== mobileMenu && el !== menuButton &&
+        !el.inert && !['SCRIPT', 'STYLE'].includes(el.tagName));
+    menuBackground.forEach(el => { el.inert = true; });
+    mobileMenu.querySelector('a')?.focus({ preventScroll: true });
   } else {
-    document.body.style.position = '';
+    menuBackground.forEach(el => { el.inert = false; });
+    menuBackground = [];
     document.body.style.top = '';
-    document.body.style.left = '';
-    document.body.style.right = '';
-    document.body.style.width = '';
-    window.scrollTo(0, menuScrollY);
+    window.scrollTo({ top: menuScrollY, behavior: 'instant' });
+    if (restoreFocus) menuButton.focus({ preventScroll: true });
   }
+  queueFixedWidgets();
 }
 
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){
-    const menu = document.getElementById('mMenu');
-    if(menu && menu.classList.contains('open')){
-      toggleMenu();
+if (menuButton && mobileMenu) {
+  const narrow = matchMedia('(max-width: 1120px)');
+  narrow.addEventListener?.('change', event => { if (!event.matches) toggleMenu(false, false); });
+  window.addEventListener('resize', () => {
+    if (mobileMenu.classList.contains('open')) mobileMenu.style.top = menuButton.closest('nav').offsetHeight + 'px';
+  });
+  document.addEventListener('keydown', event => {
+    if (!mobileMenu.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      toggleMenu(false);
     }
-  }
-});
+    if (event.key !== 'Tab') return;
+    const links = [...mobileMenu.querySelectorAll('a[href]')];
+    const first = links[0];
+    const last = links.at(-1);
+    if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      menuButton.focus();
+    } else if (event.shiftKey && document.activeElement === menuButton) {
+      event.preventDefault();
+      last?.focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      menuButton.focus();
+    }
+  });
+  mobileMenu.addEventListener('click', event => {
+    if (event.target.closest('a[href]')) toggleMenu(false);
+  });
+}
 
 // localStorage может бросать исключение (приватный режим части браузеров,
 // запрет сайтовых данных) — без обёртки падал бы весь main.js: меню,
@@ -106,101 +135,199 @@ function loadTrackers(){
   if (window.KOROCHE_initOwnStats) window.KOROCHE_initOwnStats();
 }
 
-// Cookie banner
-(function(){
-  if(safeGet('cookies_accepted')){
-    const b = document.getElementById('cookie-banner');
-    if(b) b.style.display = 'none';
-    loadTrackers();
-  }
-})();
-
-// Пока баннер cookies не принят, он занимает нижнюю часть экрана и визуально
-// перекрывает Telegram-виджет и кнопку «наверх» — не даём им появляться поверх
-// него, а сразу показываем после принятия (см. updateFixedWidgets ниже).
-function isCookieBannerOpen(){
-  const b = document.getElementById('cookie-banner');
-  return !!(b && b.style.display !== 'none' && !b.classList.contains('hidden'));
+// Решение о статистике можно поменять на странице политики cookies.
+let cookieChoice = safeGet('cookies_accepted') === '1' ? 'accept' : safeGet('koroche_cookie_choice');
+const cookieBanner = document.getElementById('cookie-banner');
+const cookieSettings = document.getElementById('cookie-settings');
+const cookieStatus = document.getElementById('cookie-status');
+if (cookieBanner) cookieBanner.hidden = !!cookieChoice;
+if (cookieChoice === 'accept') loadTrackers();
+if (cookieSettings) {
+  cookieSettings.hidden = false;
+  cookieSettings.addEventListener('click', () => {
+    cookieBanner.hidden = false;
+    cookieBanner.querySelector('button')?.focus({ preventScroll: true });
+    queueFixedWidgets();
+  });
 }
 
-function acceptCookies(){
-  safeSet('cookies_accepted', '1');
-  const b = document.getElementById('cookie-banner');
-  if(b){
-    b.classList.add('hidden');
-    setTimeout(() => { b.style.display = 'none'; }, 400);
+function setCookieChoice(choice){
+  const accepted = cookieChoice === 'accept';
+  const restoreFocus = cookieBanner?.contains(document.activeElement);
+  cookieChoice = choice;
+  safeSet('cookies_accepted', choice === 'accept' ? '1' : '');
+  safeSet('koroche_cookie_choice', choice);
+  if (cookieBanner) cookieBanner.hidden = true;
+  window['disableYaCounter' + YM_ID] = choice !== 'accept';
+  if (choice === 'accept') loadTrackers();
+  if (cookieStatus) cookieStatus.textContent = choice === 'accept'
+    ? (KOROCHE_isEn() ? 'Analytics enabled.' : 'Счётчики включены.')
+    : (KOROCHE_isEn() ? 'Analytics disabled.' : 'Счётчики выключены.');
+  if (restoreFocus) {
+    if (cookieSettings) cookieSettings.focus({ preventScroll: true });
+    else document.querySelector('.skip-link')?.focus({ preventScroll: true });
   }
-  loadTrackers();
-  updateFixedWidgets();
+  if (backTop || tgWidget || ctaBar) queueFixedWidgets();
+  if (accepted && choice !== 'accept' && safeGet('koroche_cookie_choice') === choice) location.reload();
 }
 
-// Back to top button + Telegram widget + мобильный CTA-бар (единый scroll listener)
+function acceptCookies(){ setCookieChoice('accept'); }
+function declineCookies(){ setCookieChoice('decline'); }
+
+// Плавающие действия пропускают ссылки, поля и кнопки под ними.
+const backTop = document.getElementById('back-to-top');
+const tgWidget = document.getElementById('tg-widget');
+const ctaBar = document.getElementById('mob-cta');
+const footer = document.querySelector('footer');
+const stickyMobile = matchMedia('(max-width: 760px)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const interactiveSelector = 'main a[href], main button, main input, main select, main textarea, main video[controls], main iframe, main summary, footer a';
+let interactive = Array.from(document.querySelectorAll(interactiveSelector));
+function keepVisibleForFocus(event) {
+  const control = event.target;
+  if (!cookieBanner || cookieBanner.hidden || cookieBanner.contains(control) || !control.closest('main, footer')) return;
+  const field = control.getBoundingClientRect();
+  const banner = cookieBanner.getBoundingClientRect();
+  if (field.bottom > banner.top && field.top < banner.bottom &&
+      field.left < banner.right && field.right > banner.left) {
+    window.scrollBy({ top: field.bottom - banner.top + 12, behavior: 'instant' });
+  }
+}
+document.addEventListener('focusin', keepVisibleForFocus);
+const ctaBlocks = [...document.querySelectorAll('.hero, .piece-hero, #subscribe')];
+let lastWidgetY = window.scrollY, upwards = 0, widgetTimer, widgetFrame = 0;
+
+function isVisibleOnScreen(el){
+  if (!el || !el.getClientRects().length || getComputedStyle(el).visibility !== 'visible') return false;
+  const box = el.getBoundingClientRect();
+  return box.top < window.innerHeight && box.bottom > 0;
+}
+
+function overlapsControl(box){
+  if (!box.width || !box.height) return false;
+  return interactive.some(el => {
+    const target = el.getBoundingClientRect();
+    if (!target.height || target.top >= box.bottom || target.bottom <= box.top ||
+        target.left >= box.right || target.right <= box.left || getComputedStyle(el).visibility !== 'visible') return false;
+    const width = Math.min(target.right, box.right) - Math.max(target.left, box.left);
+    const height = Math.min(target.bottom, box.bottom) - Math.max(target.top, box.top);
+    return width * height >= Math.min(target.width * target.height, box.width * box.height) * .12;
+  });
+}
+
 function updateFixedWidgets(){
-  const pastThreshold = window.scrollY > 400;
-  const bannerOpen = isCookieBannerOpen();
-
-  const btn = document.getElementById('back-to-top');
-  if(btn) btn.classList.toggle('visible', pastThreshold && !bannerOpen);
-
-  const tgWidget = document.getElementById('tg-widget');
-  if(tgWidget){
-    if(pastThreshold && !bannerOpen){
-      if(!tgWidget.classList.contains('visible')){
-        tgWidget.classList.add('visible');
-        const bubble = document.getElementById('tg-bubble');
-        if(bubble && !bubble.dataset.shown){
-          bubble.dataset.shown = '1';
-          setTimeout(() => {
-            bubble.classList.add('visible');
-            setTimeout(() => { bubble.classList.remove('visible'); }, 4000);
-          }, 1000);
-        }
-      }
-    } else {
-      tgWidget.classList.remove('visible');
+  if (!backTop && !tgWidget && !ctaBar) return;
+  const viewHeight = window.innerHeight;
+  const scroll = window.scrollY;
+  const mobile = stickyMobile.matches;
+  const footerVisible = isVisibleOnScreen(footer);
+  const obstructed = (cookieBanner && !cookieBanner.hidden) || mobileMenu?.classList.contains('open');
+  if (ctaBar) {
+    const focused = ctaBar.contains(document.activeElement);
+    const show = mobile && !obstructed && !footerVisible && !ctaBlocks.some(isVisibleOnScreen);
+    ctaBar.classList.toggle('hidden', !(show || focused && !obstructed));
+    if (!ctaBar.classList.contains('hidden') && !focused) {
+      const rect = ctaBar.getBoundingClientRect();
+      const candidate = { left: rect.left, right: rect.right, width: rect.width, height: rect.height,
+        top: viewHeight - rect.height, bottom: viewHeight };
+      if (overlapsControl(candidate)) ctaBar.classList.add('hidden');
     }
   }
-
-  // Мобильный CTA-бар — прячем, пока cookies не приняты, и когда рядом
-  // уже видна hero-секция страницы (там есть своя кнопка) или футер
-  const ctaBar = document.getElementById('mob-cta');
-  if(ctaBar){
-    const cookiesAccepted = !!safeGet('cookies_accepted');
-    let nearOwnCta = false;
-    document.querySelectorAll('.hero, .piece-hero, footer').forEach(el => {
-      const r = el.getBoundingClientRect();
-      if(r.top < window.innerHeight && r.bottom > 0) nearOwnCta = true;
-    });
-    ctaBar.classList.toggle('hidden', !cookiesAccepted || bannerOpen || nearOwnCta);
+  const ctaHeight = ctaBar && !ctaBar.classList.contains('hidden') ? ctaBar.offsetHeight : 0;
+  const longPage = document.documentElement.scrollHeight >= viewHeight * 4;
+  const footerRect = footer?.getBoundingClientRect();
+  for (const [widget, allowed] of [
+    [backTop, longPage && scroll > viewHeight * 2 && (!mobile || upwards >= 80)],
+    [tgWidget, mobile ? footerVisible : scroll > viewHeight],
+  ]) {
+    if (!widget) continue;
+    const focus = widget.contains(document.activeElement);
+    const anchor = widget.querySelector('a') || widget;
+    const bottom = Math.max(16 + ctaHeight, mobile && footerVisible ? viewHeight - footerRect.top + 12 : 20);
+    const rect = anchor.getBoundingClientRect();
+    const next = { left: rect.left, right: rect.right, width: rect.width, height: rect.height,
+      top: viewHeight - bottom - rect.height, bottom: viewHeight - bottom };
+    const show = !obstructed && (focus || (allowed && next.top > 80 && !overlapsControl(next)));
+    widget.style.bottom = bottom + 'px';
+    widget.classList.toggle('visible', show);
   }
 }
-window.addEventListener('scroll', updateFixedWidgets);
-window.addEventListener('resize', updateFixedWidgets);
-updateFixedWidgets();
 
-// Плавающие «↑» и «Написать нам» уходят, пока страницу листают вниз, и
-// возвращаются при прокрутке вверх или через 0,7 с после остановки —
-// не закрывают текст при чтении (koroche-v38, AELITA pack-v522 п. 7).
-(function(){
-  var lastY = window.scrollY, timer = null;
-  function els(){ return [document.getElementById('back-to-top'), document.getElementById('tg-widget')].filter(Boolean); }
-  function show(){ els().forEach(function(e){ e.classList.remove('scroll-hide'); }); }
-  window.addEventListener('scroll', function(){
-    var y = window.scrollY, dy = y - lastY; lastY = y;
-    if (dy > 6) els().forEach(function(e){ e.classList.add('scroll-hide'); });
-    else if (dy < -6) show();
-    clearTimeout(timer); timer = setTimeout(show, 700);
+function queueFixedWidgets(){
+  if (widgetFrame) return;
+  widgetFrame = requestAnimationFrame(() => {
+    widgetFrame = 0;
+    updateFixedWidgets();
+  });
+}
+if (backTop || tgWidget || ctaBar) {
+  window.addEventListener('scroll', () => {
+    const current = window.scrollY;
+    const delta = current - lastWidgetY;
+    lastWidgetY = current;
+    if (delta < 0) upwards -= delta;
+    else if (delta > 0) upwards = 0;
+    clearTimeout(widgetTimer);
+    widgetTimer = setTimeout(() => { upwards = 0; queueFixedWidgets(); }, 2500);
+    queueFixedWidgets();
   }, { passive: true });
-})();
+  window.addEventListener('resize', queueFixedWidgets);
+  window.addEventListener('load', queueFixedWidgets);
+  document.addEventListener('load', queueFixedWidgets, true);
+  document.addEventListener('focusin', queueFixedWidgets);
+  window.addEventListener('pageshow', queueFixedWidgets);
+  if ('ResizeObserver' in window) new ResizeObserver(queueFixedWidgets).observe(document.body);
+  if ('MutationObserver' in window) {
+    const main = document.getElementById('main');
+    if (main) new MutationObserver(() => {
+      interactive = Array.from(document.querySelectorAll(interactiveSelector));
+      queueFixedWidgets();
+    }).observe(main, { childList: true, subtree: true });
+  }
+  updateFixedWidgets();
+}
+backTop?.addEventListener('click', () => {
+  const main = document.getElementById('main');
+  if (main) {
+    main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+  }
+  window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+});
 
-// Переключатель звука для hero-видео (используется на страницах спектаклей с видео-фоном)
-function toggleTeaserSound(btn) {
+// Звук тизера включается только по нажатию, надпись следует языку страницы.
+function toggleTeaserSound(button) {
   const video = document.getElementById('hero-video');
-  if (!video) return;
-  const isOn = btn.classList.toggle('on');
-  video.muted = !isOn;
-  const label = btn.querySelector('span');
-  if (label) label.textContent = isOn ? 'Без звука' : 'Звук';
+  if (!video || video.error) return;
+  const on = video.muted;
+  video.muted = !on;
+  button.classList.toggle('on', on);
+  button.setAttribute('aria-pressed', on);
+  const label = button.querySelector('span');
+  if (label) label.textContent = on ? (KOROCHE_isEn() ? 'Mute' : 'Без звука') :
+    (KOROCHE_isEn() ? 'Sound' : 'Звук');
+  if (on && video.paused) video.play().catch(() => {
+    if (!video.muted) toggleTeaserSound(button);
+    button.hidden = true;
+  });
+}
+
+const teaser = document.getElementById('hero-video');
+const teaserSound = document.getElementById('teaser-sound-btn');
+if (teaser && teaserSound) {
+  const showTeaser = () => {
+    if (reducedMotion.matches || teaser.error) {
+      teaser.pause();
+      teaserSound.hidden = true;
+    } else {
+      teaserSound.hidden = false;
+      teaser.play().catch(() => { if (teaser.error) teaserSound.hidden = true; });
+    }
+  };
+  teaser.addEventListener('error', showTeaser);
+  teaser.querySelector('source')?.addEventListener('error', () => { teaserSound.hidden = true; });
+  reducedMotion.addEventListener?.('change', showTeaser);
+  showTeaser();
 }
 
 // Отслеживание конверсионных действий вынесено в assets/analytics-events.js —
@@ -220,6 +347,7 @@ if ('serviceWorker' in navigator) {
 // Теперь успех — только если ХОТЯ БЫ ОДИН канал ответил 2xx; иначе
 // сообщение у формы, поля не очищаются. Тексты — парой RU/EN: строки
 // внутри JS сборщик EN не переводит, язык берётся из <html lang>.
+var CRM_INTAKE_URL = '';
 var KOROCHE_LEAD = {
   tg: 'https://withered-glade-64b6.kostyamoshnikov.workers.dev',
   formspree: 'https://formspree.io/f/meeyowpw',
@@ -238,14 +366,22 @@ window.KOROCHE_sendLead = async function (formName, fields) {
   var fd = new FormData();
   fd.append('_subject', '[KOROCHE] ' + formName);
   keys.forEach(function (k) { fd.append(k, String(fields[k] || '').trim()); });
+  var intake = CRM_INTAKE_URL && formName === 'Билеты — подписка на новые даты';
   var r = await Promise.allSettled([
-    fetch(KOROCHE_LEAD.tg, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: lines.join('\n') }) }),
-    fetch(KOROCHE_LEAD.formspree, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } }),
+    fetch(KOROCHE_LEAD.tg, { method: 'POST', signal: AbortSignal.timeout(16000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: lines.join('\n') }) }),
+    fetch(KOROCHE_LEAD.formspree, { method: 'POST', signal: AbortSignal.timeout(16000), body: fd, headers: { 'Accept': 'application/json' } }),
+    ...(intake ? [fetch(CRM_INTAKE_URL, {
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store',
+      signal:AbortSignal.timeout(16000),
+      body:JSON.stringify({action:'crmIntake',name:fields['Имя'],phone:fields['Телефон'],email:fields.Email,lang:fields['Язык страницы'],consent:true})
+    }).then(async response=>response.ok && (await response.json()).ok===true)] : [])
   ]);
+  var crmOk = !!(intake && r[2]?.status==='fulfilled' && r[2].value===true);
+  if (intake && !crmOk) console.warn('CRM не подтвердила приём заявки');
   var tgOk = r[0].status === 'fulfilled' && !!r[0].value && r[0].value.ok;
   var fsOk = r[1].status === 'fulfilled' && !!r[1].value && r[1].value.ok;
   if (!tgOk || !fsOk) console.warn('Заявка ушла не во все каналы', { form: formName, telegram: tgOk, formspree: fsOk });
-  return tgOk || fsOk;
+  return tgOk || fsOk || crmOk;
 };
 var KOROCHE_LEAD_FAIL = {
   ru: 'Не получилось отправить — похоже, связь прервалась. Попробуйте ещё раз или напишите нам: aelita.production@yandex.ru',
@@ -267,48 +403,95 @@ window.KOROCHE_formMessage = function (anchorEl, ru, en, kind) {
   p.className = 'form-msg form-msg-' + (kind || 'error');
   p.textContent = text || '';
   p.hidden = !text;
+  return p;
 };
 // Номер считается введённым, если в нём не меньше 10 цифр.
-window.KOROCHE_phoneOk = function (v) { return String(v || '').replace(/\D/g, '').length >= 10; };
+window.KOROCHE_phoneOk = function (v) { return /^\+?[\d(). -]+$/.test(v) && /^\d{10,15}$/.test(v.replace(/\D/g, '')); };
 
 // Подписка на новые даты (/tickets/, /en/tickets/): имя, телефон и
 // согласие обязательны, почта — по желанию.
+function clearSubscribeError(field) {
+  field.removeAttribute('aria-invalid');
+  var description = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== 'subOk__msg');
+  if (description.length) field.setAttribute('aria-describedby', description.join(' '));
+  else field.removeAttribute('aria-describedby');
+}
 window.KOROCHE_subscribe = async function () {
   var $ = function (id) { return document.getElementById(id); };
   var ok = $('subOk');
   if (!ok) return false;
+  var btn = $('subBtn');
+  if (btn?.disabled) return false;
+  var fields = [$('subName'), $('subPhone'), $('subEmail'), $('subConsent'), btn].filter(Boolean);
+  fields.forEach(clearSubscribeError);
   var name = $('subName').value.trim();
   var phone = $('subPhone').value.trim();
   var email = $('subEmail') ? $('subEmail').value.trim() : '';
   ok.style.display = 'none';
-  var err = function (ru, en) { window.KOROCHE_formMessage(ok, ru, en); return false; };
-  // Honeypot: люди это поле не видят. Заполнено — бот: молча «успех».
+  var err = function (ru, en, field) {
+    var note = window.KOROCHE_formMessage(ok, ru, en);
+    if (field && note) {
+      var description = field.getAttribute('aria-describedby');
+      field.setAttribute('aria-describedby', description ? description + ' ' + note.id : note.id);
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+    }
+    return false;
+  };
   var hp = $('subWebsite');
-  if (hp && hp.value) { ok.style.display = 'block'; return false; }
-  // Time-trap: быстрее 1,5 с после загрузки форму заполняют только боты.
-  var loaded = Number(($('subFormLoaded') && $('subFormLoaded').value) || 0);
-  if (loaded && Date.now() - loaded < 1500) return false;
-  if (!name) return err('Укажите имя.', 'Please enter your name.');
-  if (!window.KOROCHE_phoneOk(phone)) return err('Укажите телефон.', 'Please enter your phone number.');
-  if (email && email.indexOf('@') < 1) return err('Проверьте почту — в ней нет «@».', 'Please check your email address.');
-  if (!$('subConsent').checked) return err('Отметьте согласие на обработку персональных данных.', 'Please tick the personal data consent box.');
-  var btn = $('subBtn');
-  if (btn) btn.disabled = true;
-  var sent = await window.KOROCHE_sendLead('Билеты — подписка на новые даты', { 'Имя': name, 'Телефон': phone, 'Email': email, 'Язык страницы': window.KOROCHE_isEn() ? 'EN' : 'RU' });
-  if (btn) btn.disabled = false;
+  if (hp && hp.value) {
+    window.KOROCHE_formMessage(ok, '', '');
+    ok.style.display = 'block';
+    return false;
+  }
+  if (!name) return err('Укажите имя.', 'Please enter your name.', $('subName'));
+  if (!window.KOROCHE_phoneOk(phone)) return err('Укажите телефон.', 'Please enter your phone number.', $('subPhone'));
+  if (email && ($('subEmail').validity?.typeMismatch || !/^[^\s@]+@[^\s@]+$/.test(email))) {
+    return err('Проверьте адрес почты.', 'Please check your email address.', $('subEmail'));
+  }
+  if (!$('subConsent').checked) return err('Отметьте согласие на обработку персональных данных.', 'Please tick the personal data consent box.', $('subConsent'));
+  var originalLabel = btn?.textContent;
+  fields.forEach(function (field) { field.disabled = true; });
+  if (btn) btn.textContent = window.KOROCHE_isEn() ? 'Sending…' : 'Отправляем…';
+  window.KOROCHE_formMessage(ok, '', '');
+  var sent = false;
+  try {
+    sent = await window.KOROCHE_sendLead('Билеты — подписка на новые даты', {
+      'Имя': name, 'Телефон': phone, 'Email': email, 'Язык страницы': window.KOROCHE_isEn() ? 'EN' : 'RU'
+    });
+  } catch (e) {
+    // Содержимое формы остаётся для повторной попытки.
+  } finally {
+    fields.forEach(function (field) { field.disabled = false; });
+    if (btn) btn.textContent = originalLabel;
+  }
   if (window.KOROCHE_track) window.KOROCHE_track(sent ? 'lead_subscribe_sent' : 'lead_subscribe_failed', { page: location.pathname });
   if (!sent) return err(KOROCHE_LEAD_FAIL.ru, KOROCHE_LEAD_FAIL.en);
   window.KOROCHE_formMessage(ok, '', '');
   ok.style.display = 'block';
+  ok.focus?.();
   $('subName').value = ''; $('subPhone').value = '';
   if ($('subEmail')) $('subEmail').value = '';
   $('subConsent').checked = false;
   return true;
 };
-(function () {
-  var el = document.getElementById('subFormLoaded');
-  if (el) el.value = String(Date.now());
-})();
+const subscribeForm = document.getElementById('notifySite');
+if (subscribeForm) {
+  subscribeForm.hidden = false;
+  document.getElementById('subBtn').disabled = false;
+  subscribeForm.addEventListener('input', function (event) {
+    var field = event.target;
+    if (field.getAttribute('aria-invalid') !== 'true') return;
+    clearSubscribeError(field);
+    window.KOROCHE_formMessage(document.getElementById('subOk'), '', '');
+  });
+  const tabs = document.getElementById('notifyTabs');
+  if (tabs) tabs.hidden = false;
+}
+subscribeForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  window.KOROCHE_subscribe();
+});
 
 // Поля телефона сразу заполнены «+7 » (AELITA pack-v526). Префикс можно
 // стереть и ввести зарубежный номер. Пока в поле только префикс, value
@@ -344,11 +527,21 @@ window.KOROCHE_subscribe = async function () {
     syncValidity(el);
     el.addEventListener('input', function () {
       var v = raw(el);
-      if (v.indexOf(PREFIX) === 0) {
+      if (/^\+7\d{10}$/.test(v)) {
+        desc.set.call(el, PREFIX + v.slice(2));
+      } else if (v.indexOf(PREFIX) === 0) {
         var rest = v.slice(PREFIX.length);
         var digits = rest.replace(/\D/g, '');
         var fixed = null;
-        if (rest.indexOf('+') !== -1) fixed = digits.length === 11 && /^[78]/.test(digits) ? digits.slice(1) : rest.replace(/\+/g, '');
+        if (rest.trim().startsWith('+')) {
+          var international = rest.trim();
+          if (digits.length === 11 && digits.startsWith('7')) fixed = digits.slice(1);
+          else {
+            desc.set.call(el, international);
+            syncValidity(el);
+            return;
+          }
+        } else if (rest.indexOf('+') !== -1) fixed = rest.replace(/\+/g, '');
         else if (digits.length === 11 && /^[78]/.test(digits)) fixed = digits.slice(1);
         if (fixed !== null) {
           desc.set.call(el, PREFIX + fixed);

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#141414">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,10 +30,7 @@
 <meta name="twitter:title" content="{koroche} — an unorganized dance company">
 <meta name="twitter:description" content="Dance company “Koroche”. Artistic director Yulia Bychkova. Speaking the language of contemporary dance since 2020 — Kaluga / St. Petersburg.">
 <meta name="twitter:image" content="https://koroche-dance.ru/assets/img/logo-black.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=34">
+<link rel="stylesheet" href="../assets/style.css?v=42">
 <!-- Structured data: Organization -->
 <script type="application/ld+json">
 {
@@ -65,8 +62,10 @@
   ]
 }
 </script>
+<noscript><style>@media(max-width:1120px){body.redesign-v2 > nav{position:static}.nav-in{flex-wrap:wrap}body.redesign-v2 .nav-in .nav-links{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;order:3}body.redesign-v2 .nav-in .burger{display:none}}</style></noscript>
+<script defer src="../assets/stage.js?v=42"></script>
 </head>
-<body>
+<body data-v2-page="home" data-v2-language="en" class="redesign-v2 v2-home">
 <a class="skip-link" href="#main">Skip to content</a>
 <nav>
   <div class="nav-in">
@@ -78,9 +77,9 @@
       <a href="shows/">Archaeology of the Human</a>
       <a href="yulia-bychkova/">Bychkova</a>
       <a href="contacts/">Contact</a>
-      </div>
+    </div>
     <a href="../" class="lang-switch" style="opacity:.6">RU</a>
-    <button class="burger" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">
+    <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mMenu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -89,16 +88,25 @@
 <main id="main">
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-mark" aria-hidden="true">{ }</div>
+  
   <div class="wrap hero-content">
     <p class="eyebrow hero-eyebrow">an unorganized dance company</p>
     <h1>{<span class="bk">koroche</span>}</h1>
     <p class="hero-tag">Speaking the language of contemporary dance since 2020. <strong><a href="yulia-bychkova/" style="color:inherit">Yulia Bychkova</a></strong> and her team — the body as the primary instrument of expression. Kaluga, St. Petersburg.</p>
     <div class="hero-btns">
-      <a class="btn btn-solid" href="shows/">Archaeology of the Human</a>
-      <a class="btn btn-line" href="#repertoire">Full repertoire</a>
+      <a class="btn btn-solid" href="tickets/">Schedule and tickets <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-line" href="#repertoire">Repertoire <span aria-hidden="true">↓</span></a>
     </div>
   </div>
+  <figure class="cover" aria-label="Archaeology of the Human. Three parts">
+    <a class="cover-link" href="gender/">
+      <img src="../assets/img/gender.webp" width="900" height="1350" fetchpriority="high" alt="A duet from Gender">
+    </a>
+    <figcaption class="cover-caption">
+      <a href="gender/" class="cover-title" aria-live="polite"><small>01 / 03</small> <span>Gender ↗</span></a>
+      <div class="cover-buttons" hidden><button type="button" aria-label="Previous piece">←</button><button type="button" aria-label="Next piece">→</button></div>
+    </figcaption>
+  </figure>
 </div>
 
 <div class="marquee" aria-hidden="true">
@@ -242,13 +250,13 @@
         <span class="review-mark">"</span>
         <p class="review-text">If I could, I'd come back again — especially to revisit so much of it after the discussion. Thank you for this work and the emotions it brought.</p>
         <p class="review-author">Anna Geraskina</p>
-        <p class="review-show"><a href="https://aelita-production.ru/en/stories?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home">"Stories. Of the Earthly and the Heavenly"</a></p>
+        <p class="review-show"><a href="https://aelita-production.ru/en/stories?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home">Stories. Of the Earthly and the Heavenly</a></p>
       </div>
       <div class="review">
         <span class="review-mark">"</span>
         <p class="review-text">The dance never stops for the whole show, no dead spots, it plays as one whole piece. There's ritual in it, and narrative, and an exploration of gender roles.</p>
         <p class="review-author">Natalia Zhiltsova</p>
-        <p class="review-show">FAUN CONTEMPORARY · <a href="https://aelita-production.ru/en/stories?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home">"Stories. Of the Earthly and the Heavenly"</a></p>
+        <p class="review-show">FAUN CONTEMPORARY · <a href="https://aelita-production.ru/en/stories?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home">Stories. Of the Earthly and the Heavenly</a></p>
       </div>
       <div class="review">
         <span class="review-mark">"</span>
@@ -260,7 +268,7 @@
         <span class="review-mark">"</span>
         <p class="review-text">I love Yulia Bychkova's and {koroche}'s work — it's deep and meaningful. This time everything came together for me: music, dance, light, costumes, set, idea.</p>
         <p class="review-author">Luiza Mironova</p>
-        <p class="review-show">"Stories. Of the Earthly and the Heavenly"</p>
+        <p class="review-show">Stories. Of the Earthly and the Heavenly</p>
       </div>
     </div>
   </div>
@@ -310,6 +318,7 @@
         <p>"Ritual".</p>
       </div>
     </div>
+    <div class="director-site"><a class="btn btn-line" href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home" target="_blank" rel="noopener noreferrer">Yulia Bychkova’s website</a></div>
   </div>
 </section>
 
@@ -340,6 +349,7 @@
         <a href="#about">About</a>
         <a href="#repertoire">Repertoire</a>
         <a href="yulia-bychkova/">Yulia Bychkova</a>
+        <a href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home" target="_blank" rel="noopener noreferrer">Yulia Bychkova’s website</a>
         <a href="contacts/">Contact</a>
         <a href="app/">App</a>
       </div>
@@ -364,39 +374,38 @@
   </div>
 </footer>
 
-<div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Navigation">
+<div class="m-menu" id="mMenu" aria-label="Navigation">
   <nav>
-    <a href="tickets/" onclick="toggleMenu()">Schedule</a>
-    <a href="#about" onclick="toggleMenu()">Company</a>
-    <a href="#repertoire" onclick="toggleMenu()">Repertoire</a>
-    <a href="shows/" onclick="toggleMenu()">Archaeology of the Human</a>
-    <a href="yulia-bychkova/" onclick="toggleMenu()">Bychkova</a>
-    <a href="contacts/" onclick="toggleMenu()">Contact</a>
-    <a href="../" class="lang-switch" onclick="toggleMenu()">RU — Russian version</a></nav>
+    <a href="tickets/">Schedule</a>
+    <a href="#about">Company</a>
+    <a href="#repertoire">Repertoire</a>
+    <a href="shows/">Archaeology of the Human</a>
+    <a href="yulia-bychkova/">Bychkova</a>
+    <a href="contacts/">Contact</a>
+    <a href="../" class="lang-switch">RU — Russian version</a></nav>
   <div class="m-menu-foot">{koroche} · an unorganized dance company</div>
 </div>
 
 <!-- Cookie Banner -->
-<div id="cookie-banner">
+<div id="cookie-banner" hidden>
   <p>Analytics counters start only if you click “Accept”. Details are in the <a href="cookies/">cookie policy</a> and <a href="privacy/">privacy policy</a>.</p>
   <div class="cookie-actions">
-    <button class="cookie-btn cookie-btn-more" onclick="window.location.href='cookies/'">Learn more</button>
-    <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Accept</button>
+    <button type="button" class="cookie-btn cookie-btn-more" onclick="declineCookies()">Essential only</button>
+    <button type="button" class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Accept</button>
   </div>
 </div>
 <!-- /Cookie Banner -->
 
-<button id="back-to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="back-to-top" aria-label="Back to top" type="button">↑</button>
 <!-- Telegram widget -->
 <div class="tg-widget" id="tg-widget">
-  <div class="tg-bubble" id="tg-bubble">Message us — the bot replies instantly</div>
   <a class="tg-btn" href="https://t.me/koroche_dance_bot" target="_blank" rel="noopener" aria-label="Message on Telegram">
     <svg viewbox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.093 13.68l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.88h.219z"></path></svg>
     Message us
   </a>
 </div>
 
-<script src="/assets/analytics-events.js?v=34"></script>
-<script src="../assets/main.js?v=34"></script>
+<script src="/assets/analytics-events.js?v=42"></script>
+<script src="../assets/main.js?v=42"></script>
 </body>
 </html>

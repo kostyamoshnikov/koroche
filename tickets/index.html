@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#141414">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,23 +30,22 @@
 <meta name="twitter:title" content="Афиша и билеты — {короче}">
 <meta name="twitter:description" content="Афиша показов танцевальной компании «Короче». Подпишитесь, чтобы узнать о новых датах первыми.">
 <meta name="twitter:image" content="https://koroche-dance.ru/assets/img/logo-black.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=34">
+<link rel="stylesheet" href="../assets/style.css?v=42">
 <style>
   .notify-tabs{display:flex;justify-content:center;gap:8px;margin-bottom:28px;flex-wrap:wrap}
   .notify-tab{
-    background:transparent;border:2px solid rgba(250,250,247,.35);color:rgba(250,250,247,.7);
+    background:transparent;border:2px solid rgba(255,255,255,.35);color:rgba(255,255,255,.7);
     font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;
     padding:10px 18px;cursor:pointer;transition:all .2s ease;
   }
   .notify-tab.active{border-color:var(--paper);color:var(--paper)}
   @media(hover:hover){.notify-tab:hover{border-color:var(--paper);color:var(--paper)}}
-  .notify-bot-note{color:#B4B4AE;font-size:0.8125rem;margin-top:14px}
+  .notify-bot-note{color:#b4b4b4;font-size:0.8125rem;margin-top:14px}
 </style>
+<noscript><style>@media(max-width:1120px){body.redesign-v2 > nav{position:static}.nav-in{flex-wrap:wrap}body.redesign-v2 .nav-in .nav-links{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;order:3}body.redesign-v2 .nav-in .burger{display:none}}</style></noscript>
+<script defer src="../assets/stage.js?v=42"></script>
 </head>
-<body>
+<body data-v2-page="tickets" data-v2-language="ru" class="redesign-v2 v2-tickets">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <nav>
   <div class="nav-in">
@@ -58,9 +57,9 @@
       <a href="../shows/">Археология человеческого</a>
       <a href="../yulia-bychkova/">Бычкова</a>
       <a href="../contacts/">Контакты</a>
-          <a href="../en/tickets/" class="lang-switch" style="opacity:.6">EN</a>
     </div>
-    <button class="burger" aria-label="Меню" aria-expanded="false" onclick="toggleMenu()">
+    <a href="../en/tickets/" class="lang-switch" style="opacity:.6">EN</a>
+    <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="mMenu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -72,6 +71,7 @@
   <div class="wrap hero-content">
     <p class="eyebrow hero-eyebrow">расписание</p>
     <h1 style="font-size:clamp(1.625rem,8vw,6.25rem)">Аф<span class="bk">и</span>ша и билеты</h1>
+    <div class="hero-btns"><a class="btn btn-solid" href="#subscribe">Узнать о новых датах ↓</a></div>
   </div>
 </div>
 
@@ -79,8 +79,13 @@
   <div class="wrap">
 
     <div id="events-list" class="reveal">
+      <div class="ticket-head">
+        <h2>Показы компании</h2>
+        <a href="https://aelita-production.ru/koroche/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=tickets#afisha" target="_blank" rel="noopener noreferrer">Афиша «Аэлиты» ↗</a>
+      </div>
+      <div id="live-events" aria-live="polite"></div>
       <div class="no-events">
-        <p>Ближайших показов пока нет. Новые даты объявим здесь, в Telegram-боте и в соцсетях компании.</p>
+        <p id="feed-status" role="status">Билеты продаёт «Аэлита». Ближайшие даты смотрите в её афише.</p>
         <a class="btn btn-solid" href="#subscribe">Узнать о новых датах</a>
       </div>
 
@@ -108,12 +113,14 @@
     <h2>Узнайте о новых датах первыми</h2>
     <p>Оставьте заявку так, как удобнее — на сайте или в Telegram-боте.</p>
 
-    <div class="notify-tabs" id="notifyTabs">
-      <button type="button" class="notify-tab active" data-tab="site" onclick="switchNotifyTab('site', this)">Через сайт</button>
-      <button type="button" class="notify-tab" data-tab="bot" onclick="switchNotifyTab('bot', this)">Через Telegram-бота</button>
+    <noscript><p><a href="https://t.me/koroche_dance_bot?start=tickets">Оставить заявку через Telegram</a></p></noscript>
+
+    <div class="notify-tabs" id="notifyTabs" hidden>
+      <button type="button" class="notify-tab active" data-tab="site" aria-controls="notifySite" aria-pressed="true" onclick="switchNotifyTab('site')">Через сайт</button>
+      <button type="button" class="notify-tab" data-tab="bot" aria-controls="notifyBot" aria-pressed="false" onclick="switchNotifyTab('bot')">Через Telegram-бота</button>
     </div>
 
-    <div id="notifySite">
+    <form id="notifySite" novalidate hidden>
       <div class="notify-fields">
         <input type="text" id="subName" class="ym-disable-keys" placeholder="Ваше имя *" aria-label="Имя (обязательно)" autocomplete="name" required>
         <input type="tel" id="subPhone" class="ym-disable-keys" inputmode="tel" autocomplete="tel" placeholder="Телефон *" aria-label="Телефон (обязательно)" required>
@@ -122,14 +129,13 @@
         <input type="email" id="subEmail" class="ym-disable-keys" placeholder="Почта — по желанию" aria-label="Электронная почта (по желанию)" autocomplete="email">
         <!-- honeypot: invisible to people, bots that auto-fill every field trip it -->
         <input type="text" id="subWebsite" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0" value="">
-        <input type="hidden" id="subFormLoaded" value="">
-        <button type="button" id="subBtn" onclick="KOROCHE_subscribe()">Подписаться</button>
+        <button type="submit" id="subBtn" disabled>Подписаться</button>
       </div>
-      <label class="sub-consent"><input type="checkbox" id="subConsent"><span>Согласен(на) на обработку персональных данных по <a href="../privacy/">политике конфиденциальности</a> *</span></label>
-      <p class="sub-ok" id="subOk">Готово — напишем о новых датах.</p>
-    </div>
+      <label class="sub-consent"><input type="checkbox" id="subConsent" required><span>Согласен(на) на обработку персональных данных по <a href="../privacy/">политике конфиденциальности</a> *</span></label>
+      <p class="sub-ok" id="subOk" role="status" tabindex="-1">Заявка принята. Сообщим о новых датах по указанным контактам.</p>
+    </form>
 
-    <div id="notifyBot" style="display:none">
+    <div id="notifyBot" hidden>
       <a class="btn btn-line" style="border-color:var(--paper);color:var(--paper)" href="https://t.me/koroche_dance_bot?start=tickets" target="_blank" rel="noopener">Открыть бота и оставить заявку</a>
       <p class="notify-bot-note">Напишите боту, какой показ и город вас интересуют, — он передаст сообщение нам напрямую.</p>
     </div>
@@ -137,11 +143,14 @@
 </div>
 
 <script>
-  function switchNotifyTab(tab, btn){
-    document.querySelectorAll('.notify-tab').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    document.getElementById('notifySite').style.display = (tab === 'site') ? 'block' : 'none';
-    document.getElementById('notifyBot').style.display = (tab === 'bot') ? 'block' : 'none';
+  function switchNotifyTab(tab){
+    document.querySelectorAll('.notify-tab').forEach(button => {
+      const active = button.dataset.tab === tab;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active);
+    });
+    document.getElementById('notifySite').hidden = tab !== 'site';
+    document.getElementById('notifyBot').hidden = tab !== 'bot';
   }
 </script>
 
@@ -174,6 +183,7 @@
         <a href="../index.html#about">О компании</a>
         <a href="../index.html#repertoire">Репертуар</a>
         <a href="../yulia-bychkova/">Юлия Бычкова</a>
+        <a href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=tickets" target="_blank" rel="noopener noreferrer">Сайт Юлии Бычковой</a>
         <a href="../contacts/">Контакты</a>
         <a href="../app/">Приложение</a>
       </div>
@@ -198,42 +208,39 @@
   </div>
 </footer>
 
-<div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Навигация">
+<div class="m-menu" id="mMenu" aria-label="Навигация">
   <nav>
-    <a href="../tickets/" onclick="toggleMenu()">Афиша</a>
-    <a href="../index.html#about" onclick="toggleMenu()">Компания</a>
-    <a href="../index.html#repertoire" onclick="toggleMenu()">Репертуар</a>
-    <a href="../shows/" onclick="toggleMenu()">Археология человеческого</a>
-    <a href="../yulia-bychkova/" onclick="toggleMenu()">Бычкова</a>
-    <a href="../contacts/" onclick="toggleMenu()">Контакты</a>
-      <a href="../en/tickets/" class="lang-switch" onclick="toggleMenu()">EN — English version</a>
+    <a href="../tickets/">Афиша</a>
+    <a href="../index.html#about">Компания</a>
+    <a href="../index.html#repertoire">Репертуар</a>
+    <a href="../shows/">Археология человеческого</a>
+    <a href="../yulia-bychkova/">Бычкова</a>
+    <a href="../contacts/">Контакты</a>
+      <a href="../en/tickets/" class="lang-switch">EN — English version</a>
   </nav>
   <div class="m-menu-foot">{короче} · неорганизованная танцевальная компания</div>
 </div>
 
 <!-- Cookie Banner -->
-<div id="cookie-banner">
+<div id="cookie-banner" hidden>
   <p>Счётчики включаются, только если вы нажмёте «Принять». Подробнее — в <a href="../cookies/">политике cookies</a> и <a href="../privacy/">политике конфиденциальности</a>.</p>
   <div class="cookie-actions">
-    <button class="cookie-btn cookie-btn-more" onclick="window.location.href='../cookies/'">Подробнее</button>
-    <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Принять</button>
+    <button type="button" class="cookie-btn cookie-btn-more" onclick="declineCookies()">Только необходимые</button>
+    <button type="button" class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Принять</button>
   </div>
 </div>
-<button id="back-to-top" aria-label="Наверх" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-
-<script>
-</script>
+<button id="back-to-top" aria-label="Наверх" type="button">↑</button>
 
 <!-- Telegram виджет -->
 <div class="tg-widget" id="tg-widget">
-  <div class="tg-bubble" id="tg-bubble">Напишите нам — бот ответит мгновенно</div>
   <a class="tg-btn" href="https://t.me/koroche_dance_bot" target="_blank" rel="noopener" aria-label="Написать в Telegram">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.093 13.68l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.88h.219z"/></svg>
     Написать нам
   </a>
 </div>
 
-<script src="/assets/analytics-events.js?v=34"></script>
-<script src="../assets/main.js?v=34"></script>
+<script src="/assets/analytics-events.js?v=42"></script>
+<script src="../assets/main.js?v=42"></script>
+<script src="../assets/payments.js?v=42"></script>
 </body>
 </html>

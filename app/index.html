@@ -28,10 +28,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="короче">
-<meta name="theme-color" content="#0A0A0A">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#141414">
 <style>
-:root{--ink:#0A0A0A;--paper:#FAFAF7;--blue:#1E2EFF;--yellow:#F4E409;--grey:#8C8C86;--grey-line:rgba(10,10,10,.12)}
+:root{--ink:#141414;--paper:#ffffff;--blue:#111111;--yellow:#e4e4e4;--grey:#8c8c8c;--grey-line:rgba(10,10,10,.12)}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{min-height:100%;overflow-x:hidden}
 body{background:var(--ink);color:var(--paper);font-family:'Inter',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -39,13 +38,13 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:560px;margin:0 auto;padding:0 24px}
 
 /* Nav */
-nav{padding:20px 0;border-bottom:1px solid rgba(250,250,247,.1)}
+nav{padding:20px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .nav-in{max-width:560px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;font-size:1.125rem}
 .logo .bk{color:var(--yellow)}
 .nav-back{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;color:var(--grey);transition:color .25s}
 @media(hover:hover){.nav-back:hover{color:var(--paper)}}
-.nav-right{display:flex;align-items:center;gap:16px}
+.nav-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 /* koroche-v43: цели под палец не ниже 24 px (было 19) */
 .nav-back,.nav-right .lang-switch{display:inline-block;padding:8px 0}
 .nav-right .lang-switch{padding:8px 6px}
@@ -53,7 +52,7 @@ nav{padding:20px 0;border-bottom:1px solid rgba(250,250,247,.1)}
 
 /* Hero */
 .hero{padding:56px 0 40px;text-align:center}
-.app-icon{width:112px;height:112px;border-radius:24px;margin:0 auto 32px;overflow:hidden;box-shadow:0 8px 40px rgba(244,228,9,.15)}
+.app-icon{width:112px;height:112px;border-radius:24px;margin:0 auto 32px;overflow:hidden;box-shadow:0 8px 40px rgba(225,225,225,.15)}
 .app-icon img{width:100%;height:100%;object-fit:cover}
 .eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--yellow);margin-bottom:16px}
 .eyebrow::before{content:"{";margin-right:4px}
@@ -62,15 +61,18 @@ h1{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;text-tra
 .subtitle{color:var(--grey);font-size:0.9375rem;max-width:34ch;margin:0 auto 36px}
 
 /* Кнопка установки */
-.install-btn{display:inline-flex;align-items:center;gap:10px;background:var(--yellow);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:500;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;padding:16px 30px;cursor:pointer;border:none;transition:opacity .25s;margin-bottom:12px}
+.install-btn{display:inline-flex;align-items:center;gap:10px;max-width:100%;background:var(--yellow);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:500;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;padding:16px 30px;cursor:pointer;border:none;transition:opacity .25s;margin-bottom:12px}
 @media(hover:hover){.install-btn:hover{opacity:.85}}
 .install-btn.hidden{display:none}
+.install-btn[aria-disabled="true"]{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .install-hint{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;color:var(--grey);text-transform:uppercase}
 .already-installed{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;color:var(--yellow);display:none}
 .already-installed.show{display:block}
 
 /* Разделитель */
-.divider{height:1px;background:linear-gradient(to right,transparent,rgba(250,250,247,.2),transparent);margin:44px 0}
+.divider{height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,.2),transparent);margin:44px 0}
 
 /* Возможности */
 .features{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:44px}
@@ -83,26 +85,30 @@ h1{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;text-tra
 .instructions{margin-bottom:44px}
 .instructions h2{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;text-transform:uppercase;font-size:1rem;color:var(--paper);margin-bottom:22px}
 
-.tabs{display:flex;gap:2px;margin-bottom:22px}
-.tab{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;padding:10px 18px;background:#161616;color:var(--grey);cursor:pointer;border:none;transition:all .25s;flex:1}
-.tab.active{background:rgba(244,228,9,.1);color:var(--yellow);border-bottom:1px solid var(--yellow)}
+.tabs[hidden]{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:22px}
+.tab{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;min-height:44px;padding:10px 18px;background:#161616;color:var(--grey);cursor:pointer;border:none;transition:all .25s;flex:1;min-width:8rem}
+.tab.active{background:rgba(225,225,225,.1);color:var(--yellow);border-bottom:1px solid var(--yellow)}
 
-.tab-content{display:none}
-.tab-content.active{display:block}
+.tabs-ready .tab-content{display:none}
+.tabs-ready .tab-content.active{display:block}
+.platform-heading{font-size:1rem;margin-block:16px 10px}
+.tabs-ready .platform-heading{display:none}
 
 .steps{display:flex;flex-direction:column;gap:16px}
 .step{display:flex;gap:16px;align-items:flex-start}
-.step-num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;color:var(--yellow);background:rgba(244,228,9,.08);border:1px solid rgba(244,228,9,.25);width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;color:var(--yellow);background:rgba(225,225,225,.08);border:1px solid rgba(225,225,225,.25);width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .step-text{font-size:0.875rem;color:var(--grey);padding-top:5px;line-height:1.6}
 .step-text strong{color:var(--paper)}
 
 /* Footer */
-footer{padding:32px 0;border-top:1px solid rgba(250,250,247,.1);text-align:center}
+footer{padding:32px 0;border-top:1px solid rgba(255,255,255,.1);text-align:center}
 footer p{font-size:0.75rem;color:var(--grey)}
 footer a{color:var(--yellow)}
+.hero{background:#111111!important;color:#fff}.hero .subtitle{color:#f4f4f4}.hero h1{color:#fff}.install-btn{background:#e4e4e4;color:#141414}
 </style>
 </head>
-<body>
+<body data-v2-page="app" data-v2-language="ru" class="redesign-v2 v2-app">
 
 <nav>
   <div class="nav-in">
@@ -114,6 +120,7 @@ footer a{color:var(--yellow)}
   </div>
 </nav>
 
+<main>
 <section class="hero">
   <div class="wrap">
     <div class="app-icon">
@@ -123,14 +130,14 @@ footer a{color:var(--yellow)}
     <h1>{короче}</h1>
     <p class="subtitle">Афиша, спектакли и новости компании — всегда под рукой, даже без интернета</p>
 
-    <button class="install-btn" id="install-btn">
+    <a class="install-btn" id="install-btn" href="#app-instructions">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
       </svg>
-      Установить
-    </button>
+      Как установить
+    </a>
     <p class="install-hint" id="install-hint">Бесплатно · Без магазина приложений</p>
-    <p class="already-installed" id="already-installed">✓ Приложение уже установлено</p>
+    <p class="already-installed" id="already-installed" role="status">✓ Приложение уже установлено</p>
   </div>
 </section>
 
@@ -150,21 +157,22 @@ footer a{color:var(--yellow)}
     </div>
     <div class="feature">
       <h3>Без рекламы</h3>
-      <p>Никаких уведомлений и трекинга</p>
+      <p>Без push-уведомлений</p>
     </div>
   </div>
 
   <div class="divider"></div>
 
-  <div class="instructions">
+  <div class="instructions" id="app-instructions">
     <h2>Как установить</h2>
 
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('android', this)">Android</button>
-      <button class="tab" onclick="switchTab('ios', this)">iPhone / iPad</button>
+    <div class="tabs" hidden>
+      <button class="tab active" type="button" data-platform="android" aria-controls="tab-android" aria-pressed="true">Android</button>
+      <button class="tab" type="button" data-platform="ios" aria-controls="tab-ios" aria-pressed="false">iPhone / iPad</button>
     </div>
 
     <div class="tab-content active" id="tab-android">
+      <h3 class="platform-heading">Android</h3>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
@@ -186,6 +194,7 @@ footer a{color:var(--yellow)}
     </div>
 
     <div class="tab-content" id="tab-ios">
+      <h3 class="platform-heading">iPhone / iPad</h3>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
@@ -213,64 +222,16 @@ footer a{color:var(--yellow)}
     <a href="/tickets/" style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;color:var(--yellow)">Смотреть афишу →</a>
   </p>
 </div>
+</main>
 
 <footer>
-  <p>© 2026 «Короче» · <a href="/">koroche-dance.ru</a></p>
+  <p>© 2026 «Короче» · <a href="/">koroche-dance.ru</a> · <a href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=app" target="_blank" rel="noopener noreferrer">Сайт Юлии Бычковой</a></p>
 </footer>
 
 <!-- koroche-v44: счётчик и цели — как на остальных страницах (Метрика грузится
      только при согласии на cookies, данном на любой странице сайта). -->
-<script src="/assets/analytics-events.js?v=34"></script>
-<script src="/assets/main.js?v=34"></script>
-<script>
-  // Перехватываем событие установки PWA
-  let deferredPrompt;
-
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById('install-btn').classList.remove('hidden');
-    document.getElementById('install-hint').style.display = 'block';
-  });
-
-  document.getElementById('install-btn').addEventListener('click', async () => {
-    if (!deferredPrompt) {
-      // iOS или уже установлено — показываем инструкцию
-      document.getElementById('tab-ios').classList.add('active');
-      document.getElementById('tab-android').classList.remove('active');
-      document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===1));
-      document.querySelector('.instructions').scrollIntoView({behavior:'smooth'});
-      return;
-    }
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      document.getElementById('install-btn').classList.add('hidden');
-      document.getElementById('install-hint').style.display = 'none';
-      document.getElementById('already-installed').classList.add('show');
-    }
-    deferredPrompt = null;
-  });
-
-  // Если уже установлено
-  if (window.matchMedia('(display-mode: standalone)').matches) {
-    document.getElementById('install-btn').classList.add('hidden');
-    document.getElementById('install-hint').style.display = 'none';
-    document.getElementById('already-installed').classList.add('show');
-  }
-
-  // Переключение вкладок инструкции
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + tab).classList.add('active');
-  }
-
-  // Service Worker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js');
-  }
-</script>
+<script src="/assets/analytics-events.js?v=42"></script>
+<script src="/assets/main.js?v=42"></script>
+<script defer src="/assets/install-app.js?v=42"></script>
 </body>
 </html>

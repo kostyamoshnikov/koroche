@@ -5,30 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Нет подключения — {короче}</title>
 <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;background:#0A0A0A;color:#FAFAF7;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:#141414;color:#ffffff;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
-.mark{font-family:'Archivo Black','Arial Black',sans-serif;font-size:3rem;color:#F4E409;margin-bottom:28px;letter-spacing:-.02em}
-h1{font-size:0.75rem;letter-spacing:.1em;text-transform:uppercase;color:#FAFAF7;margin-bottom:8px;font-weight:500}
-.divider{width:40px;height:2px;background:#F4E409;margin:28px auto}
-p{color:#8C8C86;font-size:0.875rem;line-height:1.7;max-width:30ch;margin:0 auto 6px}
-.hint{font-size:0.75rem;color:#5c5c58;margin-top:4px}
-.btn{display:inline-block;margin-top:32px;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;padding:14px 28px;border:1px solid rgba(250,250,247,.25);color:#FAFAF7;text-decoration:none;transition:all .25s;cursor:pointer;background:none;font-family:inherit}
-@media(hover:hover){.btn:hover{border-color:#F4E409;color:#F4E409}}
+.mark{font-family:'Archivo Black','Arial Black',sans-serif;font-size:3rem;color:#e4e4e4;margin-bottom:28px;letter-spacing:-.02em}
+h1{font-size:0.75rem;letter-spacing:.1em;text-transform:uppercase;color:#ffffff;margin-bottom:8px;font-weight:500}
+.divider{width:40px;height:2px;background:#e4e4e4;margin:28px auto}
+p{color:#8c8c8c;font-size:0.875rem;line-height:1.7;max-width:30ch;margin:0 auto 6px}
+.hint{font-size:0.75rem;color:#a4a4a4;margin-top:4px}
+.btn{display:inline-block;margin-top:32px;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;padding:14px 28px;border:1px solid rgba(255,255,255,.25);color:#ffffff;text-decoration:none;transition:all .25s;cursor:pointer;background:none;font-family:inherit}
+@media(hover:hover){.btn:hover{border-color:#e4e4e4;color:#e4e4e4}}
 </style>
 </head>
-<body>
-  <div class="mark">{ }</div>
+<body data-v2-page="offline" data-v2-language="ru" class="redesign-v2 v2-offline">
+  <main>
+  <div class="mark" aria-hidden="true">{ }</div>
 
-  <h1>короче</h1>
+  <h1 id="offline-heading">Нет подключения к интернету</h1>
 
   <div class="divider"></div>
 
-  <p>Нет подключения к интернету</p>
-  <p class="hint">Проверьте соединение и попробуйте снова</p>
+  <p class="hint" id="offline-hint">Проверьте соединение и попробуйте снова</p>
 
-  <button class="btn" onclick="window.location.reload()">Обновить страницу</button>
+  <button type="button" class="btn" id="offline-reload" onclick="window.location.reload()">Обновить страницу</button>
+  </main>
+  <script>
+    if (location.pathname === '/en' || location.pathname.startsWith('/en/')) {
+      document.documentElement.lang = 'en';
+      document.title = 'Offline — {koroche}';
+      document.getElementById('offline-heading').textContent = 'No internet connection';
+      document.getElementById('offline-hint').textContent = 'Check your connection and try again.';
+      document.getElementById('offline-reload').textContent = 'Reload';
+    }
+  </script>
 </body>
 </html>

@@ -49,7 +49,7 @@
   }
 
   function ownFlush(useBeacon) {
-    if (!ownBuffer.length || !OWN_ANALYTICS_URL) { ownBuffer = []; return; }
+    if (!ownConsent() || !ownBuffer.length || !OWN_ANALYTICS_URL) { ownBuffer = []; return; }
     const payload = JSON.stringify({ events: ownBuffer });
     ownBuffer = [];
     if (useBeacon && navigator.sendBeacon) {
@@ -101,6 +101,7 @@
 
   // === Единая точка входа: цель уходит в Метрику И в собственную статистику ===
   function track(goal, params) {
+    if (!ownConsent()) return;
     params = params || {};
     if (window.ym) {
       try { window.ym(110846274, 'reachGoal', goal, params); } catch (e) {}
@@ -189,26 +190,9 @@
     }
   }, true);
 
-  // Клик по кнопке отправки форм (subscribeEmail и другие будущие обработчики
-  // подписки/формы) — отмечает попытку отправки; фактическая доставка идёт
-  // через Formspree/Telegram-воркер в самих формах.
-  // 'subscribeEmail' сохраняет прежнее имя цели lead_email_subscribe_click,
-  // чтобы не сломать уже настроенные цели в Метрике; остальные обработчики
-  // идут под общим form_submit_click.
-  // koroche-v44: с koroche-v41 кнопка подписки вызывает KOROCHE_subscribe()
-  // — цель lead_email_subscribe_click перестала срабатывать совсем.
-  var FORM_TRIGGERS = ['KOROCHE_subscribe', 'subscribeEmail', 'subscribe', 'handleForm', 'handleSubmit', 'joinClub'];
-  document.addEventListener('click', function (e) {
-    const el = e.target.closest('[onclick]');
-    if (!el) return;
-    const onclick = (el.getAttribute('onclick') || '').trim();
-    const matched = FORM_TRIGGERS.filter(function (fn) { return onclick.indexOf(fn + '(') === 0; })[0];
-    if (!matched) return;
-    if (matched === 'subscribeEmail' || matched === 'KOROCHE_subscribe') {
-      track('lead_email_subscribe_click', { page: location.pathname });
-    } else {
-      track('form_submit_click', { form_handler: matched, page: location.pathname });
-    }
+  // Нативная отправка формы учитывает клик и Enter одинаково.
+  document.addEventListener('submit', function (e) {
+    if (e.target.id === 'notifySite') track('lead_email_subscribe_click', { page: location.pathname });
   }, true);
 
   // Включение звука на hero-видео (страницы спектаклей) — сигнал вовлечённости

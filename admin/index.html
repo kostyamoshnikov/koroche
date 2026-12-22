@@ -1,380 +1,261 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Админка — {короче}</title>
-<meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0A0A0A;--paper:#FAFAF7;--blue:#1E2EFF;--yellow:#F4E409;--grey:#8C8C86;--green:#1E8F4E;--red:#C4392B;--line:rgba(10,10,10,.12)}
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{min-height:100%}
-body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:920px;margin:0 auto;padding:0 20px}
-nav{padding:18px 0;border-bottom:1px solid var(--line)}
-.nav-in{display:flex;justify-content:space-between;align-items:center}
-.logo{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;font-size:1.125rem;text-decoration:none}
-.logo .bk{color:var(--blue)}
-.logo-sub{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.6875rem;color:var(--grey);letter-spacing:.03em}
-main{padding:40px 0 80px}
-h1{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;text-transform:uppercase;font-size:1.375rem;margin-bottom:24px}
-h2{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:900;text-transform:uppercase;font-size:0.9375rem;letter-spacing:.02em;margin:36px 0 14px}
-.btn{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:.03em;text-transform:uppercase;padding:12px 22px;border:none;cursor:pointer;transition:all .2s;display:inline-block}
-.btn-blue{background:var(--blue);color:var(--paper)}
-.btn-blue:hover{opacity:.85}
-.btn-blue:disabled{opacity:.4;cursor:default}
-.btn-outline{background:none;border:1px solid var(--line);color:var(--ink)}
-.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
-.btn-green{background:var(--green);color:var(--paper)}
-.btn-green:hover{opacity:.85}
-.btn-red{background:none;border:1px solid var(--red);color:var(--red)}
-.btn-red:hover{background:var(--red);color:var(--paper)}
-.btn-sm{padding:8px 14px;font-size:0.6875rem}
-
-#loginScreen{max-width:340px;margin:60px auto 0}
-#loginScreen input{width:100%;padding:14px 16px;border:1px solid var(--line);background:var(--paper);font-family:'Inter',sans-serif;font-size:0.9375rem;margin-bottom:12px}
-#loginScreen input:focus{outline:none;border-color:var(--blue)}
-#loginError{color:var(--red);font-size:0.8125rem;margin-bottom:12px;min-height:18px}
-.pw-row{position:relative}
-.pw-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:0.6875rem;color:var(--grey);padding:4px}
-
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);margin-bottom:8px}
-.stat-card{background:var(--paper);padding:20px 16px}
-.stat-card .n{font-family:'Archivo Black','Arial Black',sans-serif;font-size:clamp(1.375rem,4vw,1.875rem);line-height:1}
-.stat-card .l{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.65625rem;color:var(--grey);text-transform:uppercase;margin-top:6px}
-.link-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
-.link-row a{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.75rem;color:var(--blue);text-decoration:underline}
-
-.review-item{border:1px solid var(--line);padding:18px 20px;margin-bottom:10px}
-.review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px;flex-wrap:wrap}
-.review-meta{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.6875rem;color:var(--grey)}
-.review-stars{color:var(--yellow);letter-spacing:2px;text-shadow:0 0 0 var(--ink);-webkit-text-stroke:.5px var(--ink)}
-.review-status{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.625rem;text-transform:uppercase;padding:3px 8px;letter-spacing:.03em}
-.status-pending{background:var(--yellow);color:var(--ink)}
-.status-approved{background:var(--green);color:var(--paper)}
-.status-rejected{background:var(--red);color:var(--paper)}
-.review-text{font-size:0.875rem;line-height:1.6;margin-bottom:12px;white-space:pre-wrap}
-.review-actions{display:flex;gap:10px}
-.empty{color:var(--grey);font-size:0.875rem;padding:20px 0}
-
-.edit-form{display:flex;flex-direction:column;gap:10px;max-width:560px}
-.edit-form label{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.6875rem;color:var(--grey);text-transform:uppercase}
-.edit-form input,.edit-form textarea{padding:12px 14px;border:1px solid var(--line);background:var(--paper);font-family:'Inter',sans-serif;font-size:0.875rem;width:100%}
-.edit-form textarea{min-height:80px;resize:vertical}
-.edit-form input:focus,.edit-form textarea:focus{outline:none;border-color:var(--blue)}
-#editPreview{font-size:0.8125rem;background:#F0F0EC;padding:14px;margin-top:4px;display:none;line-height:1.6}
-#editPreview mark{background:var(--yellow)}
-#editMsg{font-size:0.8125rem;margin-top:8px;min-height:18px}
-#editMsg.ok{color:var(--green)}
-#editMsg.err{color:var(--red)}
-
-#loadingState,#errorState{padding:60px 0;text-align:center;color:var(--grey)}
-#errorState{display:none}
-footer{padding:24px 0;border-top:1px solid var(--line);text-align:center;margin-top:60px}
-footer p{color:var(--grey);font-size:0.75rem}
-@media(max-width:600px){.stat-grid{grid-template-columns:1fr 1fr}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f6f6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <title>Админка — {короче}</title>
+  <link rel="stylesheet" href="../assets/admin.css?v=42">
+  <script defer src="../assets/payments.js?v=42"></script>
+  <script defer src="../assets/crm.js?v=42"></script>
+  <script defer src="../assets/admin.js?v=42"></script>
 </head>
 <body>
-
-<nav><div class="wrap nav-in">
-  <a class="logo" href="/">{<span class="bk">короче</span>}</a>
-  <span class="logo-sub">админка</span>
-</div></nav>
-
-<main class="wrap">
-
-<div id="loginScreen">
-  <h1 style="font-size:1.125rem">Вход</h1>
-  <div class="pw-row">
-    <input type="password" id="pwInput" placeholder="Пароль" autocomplete="current-password">
-    <button class="pw-toggle" id="pwToggle" type="button">Показать</button>
-  </div>
-  <div id="loginError"></div>
-  <button class="btn btn-blue" id="loginBtn" style="width:100%">Войти</button>
-</div>
-
-<div id="content" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h1>Админка</h1>
-    <div style="display:flex;gap:10px">
-      <button class="btn btn-outline btn-sm" id="refreshBtn">Обновить</button>
-      <button class="btn btn-outline btn-sm" id="logoutBtn">Выйти</button>
-    </div>
-  </div>
-
-  <div id="loadingState">Загружаем…</div>
-  <div id="errorState">
-    <p style="margin-bottom:14px">Не получилось загрузить данные.</p>
-    <button class="btn btn-blue" id="retryBtn">Попробовать снова</button>
-  </div>
-
-  <div id="dashboard" style="display:none">
-    <div class="stat-grid" id="statGrid"></div>
-    <div class="link-row" id="linkRow"></div>
-
-    <h2>Отзывы на модерации</h2>
-    <div id="reviewsList"></div>
-
-    <h2>Правка текста сайта</h2>
-    <p style="color:var(--grey);font-size:0.8125rem;margin-bottom:14px">Раздел страницы (например, <code>gogol</code> или <code>shows</code>), точный текст для замены — он должен встречаться на странице ровно один раз. Юридические и служебные страницы не редактируются отсюда.</p>
-    <div class="edit-form">
-      <label for="editPage">Раздел (slug)</label>
-      <input type="text" id="editPage" placeholder="gogol">
-      <label for="editOld">Текущий текст (точно, как на странице)</label>
-      <textarea id="editOld"></textarea>
-      <label for="editNew">Новый текст</label>
-      <textarea id="editNew"></textarea>
-      <div style="display:flex;gap:10px">
-        <button class="btn btn-outline" id="editPreviewBtn">Проверить</button>
-        <button class="btn btn-blue" id="editCommitBtn" disabled>Подтвердить и сохранить</button>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="../">{<span>короче</span>}</a>
+      <span class="team-label">Команда</span><span id="actor"></span>
+      <div class="actions">
+        <button class="button" id="install-team" type="button" aria-controls="install-help" aria-expanded="false" hidden>Установить</button>
+        <a href="../" class="site-link">Открыть сайт ↗</a>
       </div>
-      <div id="editPreview"></div>
-      <div id="editMsg"></div>
     </div>
-  </div>
-</div>
+  </header>
+  <main class="wrap">
+    <p id="install-help" class="panel install-help" hidden></p>
+    <form class="panel login" id="login">
+      <noscript>Для входа включите JavaScript.</noscript>
+      <span class="kicker">Только для команды</span>
+      <h1>Вход в админку</h1>
+      <label for="username">Логин сотрудника</label>
+      <input id="username" autocomplete="username" placeholder="Для владельца оставьте пустым" maxlength="80">
+      <label for="password">Пароль</label>
+      <div class="input-row">
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="password-toggle" class="button" type="button">Показать</button>
+      </div>
+      <button id="login-submit" class="button primary" disabled>Войти</button>
+      <p id="login-status" class="message" role="status"></p>
+    </form>
 
-</main>
+    <div id="workspace" hidden>
+      <button class="button" type="button" id="nav-open" aria-expanded="false" aria-controls="team-sections"><span>Разделы</span><span id="nav-label">Обзор</span><span aria-hidden="true">⌄</span></button>
+      <nav id="team-sections" class="sections" aria-label="Разделы админки"><a href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Обзор</a><span class="nav-group">CRM</span><a id="crm/leads" href="#crm/leads"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v13H3z M3 6l9 7 9-7"/></svg>Заявки</a><a id="crm/contacts" href="#crm/contacts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 3 0 7 M18 14q4 1 3 7"/></svg>Контакты</a><a id="crm/orgs" href="#crm/orgs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h10v17M15 10h5v11 M8 8h1m2 0h1M8 12h1m2 0h1M9 21v-5h2v5"/></svg>Организации</a><a id="crm/projects" href="#crm/projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3z M3 6V4h6l2 2h9v3"/></svg>Проекты</a><a id="crm/deals" href="#crm/deals"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 10h18 M7 15h4"/></svg>Сделки</a><a id="crm/tasks" href="#crm/tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 11v9H4V5h11 M8 11l4 4L22 4"/></svg>Задачи</a><a id="crm/journal" href="#crm/journal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v5h5 M4 10a9 9 0 1 1 1 7 M12 7v5l3 2"/></svg>Журнал</a><span data-owner class="nav-group">Сайт</span><a href="#reviews"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13h-9l-5 4v-4H3z M7 9h10M7 12h6"/></svg>Отзывы <span id="pending-badge" class="badge" hidden></span></a><a href="#site"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 9h18 M9 9v11"/></svg>Редактор</a><a href="#reports"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V4 M4 20h17 M8 16v-4 M13 16V6 M18 16V9"/></svg>Отчёты</a></nav>
+      <div class="desk">
+      <div class="workspace-head">
+        <h1 id="desk-title">Обзор</h1>
+        <div class="actions">
+          <button id="start-section" class="button" type="button" aria-pressed="false">Открывать первым</button>
+          <button id="logout" class="button" type="button">Выйти</button>
+        </div>
+      </div>
+      <p id="section-status" class="message" role="status"></p>
+      <section id="crm" class="view" aria-labelledby="crm-heading" hidden>
+        <h2 tabindex="-1" id="crm-heading" class="offscreen">CRM</h2>
+        <p id="crm-status" class="message" role="status"></p>
+        <div id="crm-tools"></div>
+        <div id="crm-body"></div>
+      </section>
+      <section id="overview" class="view" aria-labelledby="overview-heading">
+        <div class="section-head">
+          <h2 id="overview-heading" tabindex="-1">Сегодня</h2>
+          <button class="button reload-data" type="button">Обновить</button>
+        </div>
+        <p id="overview-status" class="message" role="status"></p>
+        <div id="crm-dash" class="crm-dash"></div>
+        <section class="panel" id="ticket-monitor" aria-labelledby="ticket-heading">
+          <div class="section-head"><h3 id="ticket-heading">Билеты · АЭЛИТА</h3><span class="tag">Афиша</span></div>
+          <div data-sales aria-live="polite"></div>
+          <a class="ticket-view" href="../tickets/" target="_blank" rel="noopener">Открыть афишу ↗</a>
+        </section>
+        <h3 data-owner>Отзывы зрителей</h3>
+        <dl data-owner class="metrics">
+          <div><dt>Всего отзывов</dt><dd id="total">—</dd></div>
+          <div><dt><a href="#reviews" id="open-queue">На модерации</a></dt><dd id="pending">—</dd></div>
+          <div><dt>Опубликовано</dt><dd id="approved">—</dd></div>
+          <div><dt>Отклонено</dt><dd id="rejected">—</dd></div>
+        </dl>
+        <details class="panel readiness" data-owner>
+          <summary>Подключения</summary>
+          <ul id="readiness"><li>Проверяем…</li></ul>
+        </details>
+        <div class="panel actions" id="resume-edit" hidden>
+          <a href="#site">Продолжить правку страницы →</a>
+        </div>
+        <div class="shortcuts" data-owner>
+          <a class="panel shortcut" href="#reviews"><strong>Отзывы</strong><span>Проверить очередь модерации →</span></a>
+          <a class="panel shortcut" href="#site"><strong>Сайт</strong><span>Открыть редактор страниц →</span></a>
+          <a class="panel shortcut" href="#reports"><strong>Отчёты</strong><span>Таблица и недельная аналитика →</span></a>
+        </div>
+      </section>
 
-<footer><div class="wrap"><p>{короче} · внутренний инструмент, не для зрителей</p></div></footer>
+      <section id="reviews" class="view" aria-labelledby="reviews-heading" hidden>
+        <div class="section-head">
+          <h2 id="reviews-heading" tabindex="-1">Отзывы</h2>
+          <button class="button reload-data" type="button">Обновить</button>
+        </div>
+        <div id="review-filters" class="filters panel">
+          <label>Спектакль
+            <select id="review-show"><option value="">Все спектакли</option></select>
+          </label>
+          <label>Статус
+            <select id="review-filter">
+              <option>На модерации</option><option value="">Все отзывы</option>
+              <option value="Опубликован">Опубликованы</option><option value="Отклонён">Отклонены</option>
+            </select>
+          </label>
+          <label>Поиск
+            <input id="review-search" type="search" placeholder="Имя, спектакль или текст">
+          </label>
+        </div>
+        <p id="review-status" class="message" role="status"></p>
+        <div class="review-tools" id="review-tools" hidden>
+          <p id="review-count" class="message" role="status"></p>
+          <div class="actions" id="applied-filters" aria-label="Действующие фильтры"></div>
+          <div class="actions">
+            <button class="button" id="review-copy" type="button">Копировать список</button>
+            <button class="button" id="review-csv" type="button">Скачать CSV</button>
+          </div>
+        </div>
+        <p id="review-export-status" class="message" role="status"></p>
+        <div id="review-list" class="review-list"></div>
+        <section id="review-detail" aria-labelledby="review-detail-heading" hidden>
+          <a href="#reviews" class="button">К списку отзывов</a>
+          <h3 id="review-detail-heading" tabindex="-1">Отзыв</h3>
+          <div id="review-record"></div>
+        </section>
+      </section>
 
-<script>
-  // ЗАПОЛНИТЬ после деплоя _tools/admin/Code.gs (см. README.md там же) —
-  // URL веб-приложения Apps Script, заканчивается на /exec.
-  var ADMIN_API_URL = '';
+      <section id="site" class="view" aria-labelledby="site-heading" hidden>
+        <div class="section-head"><h2 id="site-heading" tabindex="-1">Редактор страниц</h2></div>
+        <div class="actions">
+          <p id="editor-state" class="message editor-state" role="status"></p>
+          <button class="button" id="save-active-draft" type="button" hidden>Скачать черновик</button>
+        </div>
+        <div class="editor">
+          <form id="editor" class="panel editor-form">
+            <label for="page-search">Найти страницу</label>
+            <input id="page-search" type="search" placeholder="Главная, Гоголь, /en/…">
+            <label for="page">Страница</label>
+            <select id="page"><option value="">Загрузка страниц…</option></select>
+            <div class="actions">
+              <a id="open-page" target="_blank" rel="noopener" hidden>Открыть страницу ↗</a>
+              <button class="button" id="page-history" type="button" hidden>История</button>
+              <button class="button" id="page-reload" type="button" hidden>Перечитать</button>
+            </div>
+            <div id="saved-draft" class="draft panel" hidden>
+              <p id="draft-description" class="message"></p>
+              <div class="actions">
+                <button class="button" id="restore-draft" type="button">Восстановить</button>
+                <button class="button" id="export-draft" type="button">Скачать черновик</button>
+                <button class="button" id="delete-draft" type="button">Удалить черновик</button>
+              </div>
+            </div>
+            <label for="field">Что изменить</label>
+            <select id="field">
+              <option value="text">Текст</option>
+              <option value="link">Ссылки</option>
+              <option value="image">Фото</option>
+              <option value="seo">Поиск и соцсети</option>
+              <option value="fragment">Точный фрагмент HTML</option>
+            </select>
+            <div id="fields-panel">
+              <label for="field-search">Найти на странице</label>
+              <input id="field-search" type="search" placeholder="Текст или адрес">
+              <label for="target-field">Поле</label>
+              <select id="target-field"><option value="">Выберите страницу</option></select>
+              <p id="field-current" class="message"></p>
+            </div>
+            <div id="fragment-field" hidden>
+              <label for="old-text">Текущий фрагмент HTML</label>
+              <textarea id="old-text" rows="3" maxlength="8000"></textarea>
+              <small>Фрагмент должен встречаться в исходном HTML один раз.</small>
+            </div>
+            <label for="new-text">Замена</label>
+            <textarea id="new-text" rows="4" maxlength="8000" aria-describedby="edit-hint field-error" disabled></textarea>
+            <small id="edit-hint"></small>
+            <p id="field-error" class="message" data-error role="alert"></p>
+            <p id="change-count" class="message"></p>
+            <details id="change-list" hidden>
+              <summary>Изменённые поля</summary>
+              <div id="changed-fields"></div>
+            </details>
+            <button class="button primary" id="preview-button" disabled>Предпросмотр</button>
+            <p id="edit-status" class="message" role="status"></p>
+            <a id="commit-link" target="_blank" rel="noopener" hidden>Открыть коммит ↗</a>
+          </form>
+          <div id="preview-panel" class="panel preview-panel">
+            <h3 id="preview-heading" tabindex="-1">Предпросмотр</h3>
+            <p id="preview-empty" class="muted">Выберите страницу, внесите правку и нажмите «Предпросмотр».</p>
+            <div id="preview-content" hidden>
+              <div id="preview-differences"></div>
+              <div class="actions">
+                <button type="button" class="button" id="original-preview" aria-pressed="false">Было</button>
+                <button type="button" class="button" id="updated-preview" aria-pressed="true">Станет</button>
+              </div>
+              <div class="actions" role="group" aria-label="Ширина макета">
+                <button type="button" class="button" id="wide-preview" aria-pressed="true">Компьютер</button>
+                <button type="button" class="button" id="phone-preview" aria-pressed="false">Телефон</button>
+              </div>
+              <div id="preview-viewport">
+                <iframe id="preview-frame" title="Макет страницы после правки" sandbox referrerpolicy="no-referrer"></iframe>
+              </div>
+              <div class="actions">
+                <button type="button" class="button primary" id="publish">Опубликовать</button>
+                <button type="button" class="button" id="back-to-fields">К полям</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-  var KEY_STORAGE = 'koroche_admin_key';
-
-  function getKey() { return sessionStorage.getItem(KEY_STORAGE); }
-  function setKey(k) { sessionStorage.setItem(KEY_STORAGE, k); }
-  function clearKey() { sessionStorage.removeItem(KEY_STORAGE); }
-
-  async function sha256Hex(str) {
-    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-  }
-
-  function notConfigured() {
-    alert('Админка ещё не подключена — впишите ADMIN_API_URL после деплоя _tools/admin/Code.gs.');
-  }
-
-  async function apiGet(action) {
-    if (!ADMIN_API_URL) { notConfigured(); return null; }
-    var url = ADMIN_API_URL + '?action=' + encodeURIComponent(action) + '&key=' + encodeURIComponent(getKey());
-    var res = await fetch(url);
-    return res.json();
-  }
-
-  async function apiPost(body) {
-    if (!ADMIN_API_URL) { notConfigured(); return null; }
-    body.key = getKey();
-    var res = await fetch(ADMIN_API_URL, { method: 'POST', body: JSON.stringify(body) });
-    return res.json();
-  }
-
-  var STAR = '★', EMPTY_STAR = '☆';
-  function starsHtml(n) {
-    var out = '';
-    for (var i = 1; i <= 5; i++) out += i <= n ? STAR : EMPTY_STAR;
-    return out;
-  }
-
-  function fmtDate(d) {
-    if (!d) return '—';
-    try {
-      var dt = new Date(d);
-      return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-    } catch (e) { return d; }
-  }
-
-  function renderStats(stats) {
-    var grid = document.getElementById('statGrid');
-    grid.innerHTML =
-      '<div class="stat-card"><div class="n">' + stats.totalReviews + '</div><div class="l">Всего отзывов</div></div>' +
-      '<div class="stat-card"><div class="n">' + stats.pending + '</div><div class="l">На модерации</div></div>' +
-      '<div class="stat-card"><div class="n">' + stats.approved + '</div><div class="l">Опубликовано</div></div>' +
-      '<div class="stat-card"><div class="n">' + stats.rejected + '</div><div class="l">Отклонено</div></div>';
-
-    var links = document.getElementById('linkRow');
-    links.innerHTML = '';
-    if (stats.reviewsSheetUrl) links.innerHTML += '<a href="' + stats.reviewsSheetUrl + '" target="_blank" rel="noopener">Таблица отзывов →</a>';
-    if (stats.analyticsWeeklyReportUrl) links.innerHTML += '<a href="' + stats.analyticsWeeklyReportUrl + '" target="_blank" rel="noopener">Недельный отчёт аналитики →</a>';
-  }
-
-  function statusClass(s) {
-    if (s === 'На модерации') return 'status-pending';
-    if (s === 'Опубликован') return 'status-approved';
-    return 'status-rejected';
-  }
-
-  function renderReviews(reviews) {
-    var el = document.getElementById('reviewsList');
-    var pending = reviews.filter(function (r) { return r.status === 'На модерации'; });
-    var rest = reviews.filter(function (r) { return r.status !== 'На модерации'; });
-    var ordered = pending.concat(rest);
-
-    if (!ordered.length) {
-      el.innerHTML = '<div class="empty">Отзывов пока нет.</div>';
-      return;
-    }
-
-    el.innerHTML = ordered.map(function (r) {
-      var actions = '';
-      if (r.status !== 'Опубликован') actions += '<button class="btn btn-green btn-sm" onclick="setStatus(\'' + r.id + '\',\'Опубликован\')">Одобрить</button>';
-      if (r.status !== 'Отклонён') actions += '<button class="btn btn-red btn-sm" onclick="setStatus(\'' + r.id + '\',\'Отклонён\')">Отклонить</button>';
-      return '<div class="review-item">' +
-        '<div class="review-top">' +
-          '<div><strong>' + esc(r.name) + '</strong> · <span class="review-meta">' + esc(r.slug) + ' · ' + fmtDate(r.date) + '</span></div>' +
-          '<div><span class="review-stars">' + starsHtml(r.rating) + '</span> <span class="review-status ' + statusClass(r.status) + '">' + esc(r.status) + '</span></div>' +
-        '</div>' +
-        '<div class="review-text">' + esc(r.text) + '</div>' +
-        '<div class="review-actions">' + actions + '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function esc(s) {
-    var d = document.createElement('div');
-    d.textContent = String(s == null ? '' : s);
-    return d.innerHTML;
-  }
-
-  async function setStatus(id, status) {
-    var res = await apiPost({ action: 'setStatus', id: id, status: status });
-    if (res && res.ok) {
-      loadDashboard();
-    } else {
-      alert('Не получилось изменить статус: ' + (res && res.error || 'неизвестная ошибка'));
-    }
-  }
-
-  async function loadDashboard() {
-    document.getElementById('loadingState').style.display = 'block';
-    document.getElementById('errorState').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'none';
-
-    var statsRes = await apiGet('stats');
-    var listRes = await apiGet('list');
-
-    if (!statsRes || statsRes.error || !listRes || listRes.error) {
-      document.getElementById('loadingState').style.display = 'none';
-      document.getElementById('errorState').style.display = 'block';
-      return;
-    }
-
-    renderStats(statsRes.stats);
-    renderReviews(listRes.reviews);
-    document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'block';
-  }
-
-  async function doLogin() {
-    var pw = document.getElementById('pwInput').value;
-    var errEl = document.getElementById('loginError');
-    errEl.textContent = '';
-    if (!pw) { errEl.textContent = 'Введите пароль'; return; }
-    var hash = await sha256Hex(pw);
-    setKey(hash);
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('content').style.display = 'block';
-    await loadDashboard();
-    // Если пароль неверный, stats придёт с error — проверим и вернём на экран входа.
-    var check = await apiGet('stats');
-    if (!check || check.error === 'invalid_key') {
-      clearKey();
-      document.getElementById('loginScreen').style.display = 'block';
-      document.getElementById('content').style.display = 'none';
-      errEl.textContent = 'Неверный пароль';
-    }
-  }
-
-  function doLogout() {
-    clearKey();
-    location.reload();
-  }
-
-  var lastPreviewPage = null, lastPreviewOld = null, lastPreviewNew = null;
-
-  async function doEditPreview() {
-    var page = document.getElementById('editPage').value.trim();
-    var oldText = document.getElementById('editOld').value;
-    var newText = document.getElementById('editNew').value;
-    var msgEl = document.getElementById('editMsg');
-    var previewEl = document.getElementById('editPreview');
-    msgEl.textContent = ''; msgEl.className = '';
-    document.getElementById('editCommitBtn').disabled = true;
-
-    if (!page || !oldText) { msgEl.textContent = 'Заполните раздел и текущий текст'; msgEl.className = 'err'; return; }
-
-    var res = await apiPost({ action: 'siteEditPreview', page: page, oldText: oldText, newText: newText });
-    if (res && res.ok) {
-      previewEl.style.display = 'block';
-      previewEl.innerHTML = esc(res.contextBefore) + '<mark>' + esc(oldText) + '</mark>' + esc(res.contextAfter);
-      msgEl.textContent = 'Найдено ровно один раз — можно сохранять.';
-      msgEl.className = 'ok';
-      lastPreviewPage = page; lastPreviewOld = oldText; lastPreviewNew = newText;
-      document.getElementById('editCommitBtn').disabled = false;
-    } else {
-      previewEl.style.display = 'none';
-      var errors = {
-        text_not_found: 'Текст не найден на странице — проверьте точность (пробелы, регистр).',
-        text_not_unique: 'Текст встречается больше одного раза — уточните фрагмент.',
-        page_not_found_on_github: 'Такой страницы не нашлось.',
-        page_excluded: 'Эта страница не редактируется отсюда (юридическая/служебная).',
-      };
-      msgEl.textContent = (res && errors[res.error]) || 'Ошибка: ' + (res && res.error || 'неизвестная');
-      msgEl.className = 'err';
-    }
-  }
-
-  async function doEditCommit() {
-    if (document.getElementById('editPage').value.trim() !== lastPreviewPage ||
-        document.getElementById('editOld').value !== lastPreviewOld ||
-        document.getElementById('editNew').value !== lastPreviewNew) {
-      document.getElementById('editMsg').textContent = 'Поля изменились после проверки — нажмите «Проверить» ещё раз.';
-      document.getElementById('editMsg').className = 'err';
-      return;
-    }
-    var btn = document.getElementById('editCommitBtn');
-    btn.disabled = true; btn.textContent = 'Сохраняем…';
-    var res = await apiPost({ action: 'siteEditCommit', page: lastPreviewPage, oldText: lastPreviewOld, newText: lastPreviewNew });
-    btn.textContent = 'Подтвердить и сохранить';
-    var msgEl = document.getElementById('editMsg');
-    if (res && res.ok) {
-      msgEl.textContent = 'Сохранено — правка появится на сайте в течение минуты.';
-      msgEl.className = 'ok';
-      document.getElementById('editOld').value = '';
-      document.getElementById('editNew').value = '';
-      document.getElementById('editPreview').style.display = 'none';
-    } else {
-      msgEl.textContent = 'Не сохранилось: ' + (res && res.error || 'неизвестная ошибка');
-      msgEl.className = 'err';
-      btn.disabled = false;
-    }
-  }
-
-  document.getElementById('loginBtn').addEventListener('click', doLogin);
-  document.getElementById('pwInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
-  document.getElementById('pwToggle').addEventListener('click', function () {
-    var input = document.getElementById('pwInput');
-    var show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    document.getElementById('pwToggle').textContent = show ? 'Скрыть' : 'Показать';
-  });
-  document.getElementById('logoutBtn').addEventListener('click', doLogout);
-  document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
-  document.getElementById('retryBtn').addEventListener('click', loadDashboard);
-  document.getElementById('editPreviewBtn').addEventListener('click', doEditPreview);
-  document.getElementById('editCommitBtn').addEventListener('click', doEditCommit);
-
-  if (getKey()) {
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('content').style.display = 'block';
-    loadDashboard();
-  }
-</script>
+      <section id="reports" class="view" aria-labelledby="reports-heading" hidden>
+        <div class="section-head">
+          <h2 id="reports-heading" tabindex="-1">Отчёты</h2>
+          <button class="button reload-data" type="button">Обновить</button>
+        </div>
+        <div id="crm-report" class="crm-dash"></div>
+        <p id="reports-status" class="message" role="status"></p>
+        <div class="panel" id="weekly-report" hidden>
+          <div class="section-head">
+            <h3>Последние 7 дней</h3>
+            <button class="button" id="load-report" type="button">Загрузить отчёт</button>
+          </div>
+          <p id="weekly-status" class="message" role="status"></p>
+          <div id="weekly-summary"></div>
+        </div>
+        <div id="report-links" class="shortcuts"></div>
+      </section>
+      </div>
+    </div>
+    <dialog id="crm-dialog" aria-label="Карточка CRM"></dialog>
+    <dialog id="review-copy-dialog" aria-labelledby="review-copy-heading">
+      <h2 id="review-copy-heading">Копирование отзывов</h2>
+      <label for="review-copy-text">Выделите и скопируйте список</label>
+      <textarea id="review-copy-text" rows="8" readonly></textarea>
+      <form method="dialog"><button class="button">Закрыть</button></form>
+    </dialog>
+    <dialog id="history-dialog" aria-labelledby="history-heading">
+      <div class="section-head">
+        <h2 id="history-heading">История страницы</h2>
+        <form method="dialog"><button class="button" autofocus>Закрыть</button></form>
+      </div>
+      <p id="history-status" class="message" role="status"></p>
+      <ol id="history-list"></ol>
+    </dialog>
+    <dialog id="publish-dialog" aria-labelledby="publish-heading">
+      <h2 id="publish-heading">Публикация</h2>
+      <p id="publish-summary"></p>
+      <form method="dialog" class="actions">
+        <button class="button" value="cancel" autofocus>Отмена</button>
+        <button class="button primary" value="confirm">Подтвердить публикацию</button>
+      </form>
+    </dialog>
+  </main>
 </body>
 </html>

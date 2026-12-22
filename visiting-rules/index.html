@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#141414">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,12 +31,11 @@
 <meta name="twitter:description" content="Правила посещения показов и мероприятий танцевальной компании «Короче»: вход, возраст, съёмка, поведение в зале.">
 <meta name="twitter:image" content="https://koroche-dance.ru/assets/img/logo-black.jpg">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=34">
+<link rel="stylesheet" href="../assets/style.css?v=42">
+<noscript><style>@media(max-width:1120px){body.redesign-v2 > nav{position:static}.nav-in{flex-wrap:wrap}body.redesign-v2 .nav-in .nav-links{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;order:3}body.redesign-v2 .nav-in .burger{display:none}}</style></noscript>
+<script defer src="../assets/stage.js?v=42"></script>
 </head>
-<body>
+<body data-v2-page="visiting-rules" data-v2-language="ru" class="redesign-v2 v2-visiting-rules">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <nav>
   <div class="nav-in">
@@ -50,7 +49,7 @@
       <a href="../contacts/">Контакты</a>
     </div>
     <a href="../en/visiting-rules/" class="lang-switch" style="opacity:.6">EN</a>
-    <button class="burger" aria-label="Меню" aria-expanded="false" onclick="toggleMenu()">
+    <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="mMenu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -137,6 +136,7 @@
         <a href="../index.html#about">О компании</a>
         <a href="../index.html#repertoire">Репертуар</a>
         <a href="../yulia-bychkova/">Юлия Бычкова</a>
+        <a href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=visiting-rules" target="_blank" rel="noopener noreferrer">Сайт Юлии Бычковой</a>
         <a href="../contacts/">Контакты</a>
         <a href="../app/">Приложение</a>
       </div>
@@ -161,39 +161,38 @@
   </div>
 </footer>
 
-<div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Навигация">
+<div class="m-menu" id="mMenu" aria-label="Навигация">
   <nav>
-    <a href="../tickets/" onclick="toggleMenu()">Афиша</a>
-    <a href="../index.html#about" onclick="toggleMenu()">Компания</a>
-    <a href="../index.html#repertoire" onclick="toggleMenu()">Репертуар</a>
-    <a href="../shows/" onclick="toggleMenu()">Археология человеческого</a>
-    <a href="../yulia-bychkova/" onclick="toggleMenu()">Бычкова</a>
-    <a href="../contacts/" onclick="toggleMenu()">Контакты</a>
-    <a href="../en/visiting-rules/" class="lang-switch" onclick="toggleMenu()">EN — English version</a>
+    <a href="../tickets/">Афиша</a>
+    <a href="../index.html#about">Компания</a>
+    <a href="../index.html#repertoire">Репертуар</a>
+    <a href="../shows/">Археология человеческого</a>
+    <a href="../yulia-bychkova/">Бычкова</a>
+    <a href="../contacts/">Контакты</a>
+    <a href="../en/visiting-rules/" class="lang-switch">EN — English version</a>
   </nav>
   <div class="m-menu-foot">{короче} · неорганизованная танцевальная компания</div>
 </div>
 
 <!-- Cookie Banner -->
-<div id="cookie-banner">
+<div id="cookie-banner" hidden>
   <p>Счётчики включаются, только если вы нажмёте «Принять». Подробнее — в <a href="../cookies/">политике cookies</a> и <a href="../privacy/">политике конфиденциальности</a>.</p>
   <div class="cookie-actions">
-    <button class="cookie-btn cookie-btn-more" onclick="window.location.href='../cookies/'">Подробнее</button>
-    <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Принять</button>
+    <button type="button" class="cookie-btn cookie-btn-more" onclick="declineCookies()">Только необходимые</button>
+    <button type="button" class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Принять</button>
   </div>
 </div>
-<button id="back-to-top" aria-label="Наверх" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="back-to-top" aria-label="Наверх" type="button">↑</button>
 
 <!-- Telegram виджет -->
 <div class="tg-widget" id="tg-widget">
-  <div class="tg-bubble" id="tg-bubble">Напишите нам — бот ответит мгновенно</div>
   <a class="tg-btn" href="https://t.me/koroche_dance_bot" target="_blank" rel="noopener" aria-label="Написать в Telegram">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.093 13.68l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.88h.219z"/></svg>
     Написать нам
   </a>
 </div>
 
-<script src="/assets/analytics-events.js?v=34"></script>
-<script src="../assets/main.js?v=34"></script>
+<script src="/assets/analytics-events.js?v=42"></script>
+<script src="../assets/main.js?v=42"></script>
 </body>
 </html>

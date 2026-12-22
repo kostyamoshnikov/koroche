@@ -19,9 +19,11 @@
 .archive article p{color:var(--dim);line-height:1.55;max-width:65ch}
 .archive .meta{font-size:.88rem;line-height:1.5}.meta time{display:block;color:var(--dim);margin-top:6px}
 .archive .action{text-align:right;font-size:.95rem}
-.archive article a:hover{text-decoration:underline;text-underline-offset:.2em}
+@media(hover:hover){.archive article a:hover{text-decoration:underline;text-underline-offset:.2em}}
 .archive .foot{border-top:1px solid var(--line);justify-content:space-between;font-size:.87rem;padding:32px 0 42px}
 @media(max-width:750px){.archive article{display:block;padding:26px 0}.archive .meta{margin-bottom:14px}.archive .action{display:inline-block;margin-top:18px;text-align:left}.archive .tabs{display:grid;justify-items:start;gap:12px}.bar .home{gap:10px}.bar a,.archive .under{font-size:.9rem}.archive .foot{display:grid}.archive .section-label{letter-spacing:.07em}}
+.archive .bar a,.archive .foot a,.archive .tabs a{display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:750px){.archive .bar a,.archive .foot a,.archive .tabs a{min-height:44px}.archive .bar a:not(.home){min-width:44px;justify-content:center}.archive .foot{gap:4px}}
 </style></head>
 <body class="archive" id="top"><div class="wrap"><header class="bar"><a class="home" href="../"><span class="monogram" aria-hidden="true"><i>Ю</i>Б</span> Юлия Бычкова</a><a href="../en/press/" hreflang="en">EN</a></header>
 <main><h1 class="title">Пресса и архив</h1><nav class="tabs">
@@ -96,5 +98,5 @@
 <a class="action" href="https://dntik.ru/storage/filemanager/documents/2024/otchet-za-2023.pdf#page=19" target="_blank" rel="noopener noreferrer" aria-label="PDF · с. 19 · Как рассказать историю в детском танце"><span class="under">PDF · с. 19</span></a></article>
 </section>
 </main>
-<footer class="foot"><a href="../#contact">Связаться</a><a href="https://aelita-production.ru/">Разработка сайта — продюсерская компания «АЭЛИТА ПРОДАКШЕН»</a><a href="#top">Наверх</a></footer>
+<footer class="foot"><a href="https://yulia-bychkova.ru/" target="_blank" rel="noopener noreferrer">Официальный сайт</a><a href="../#contact">Связаться</a><a href="https://aelita-production.ru/">Разработка сайта — продюсерская компания «АЭЛИТА ПРОДАКШЕН»</a><a href="#top">Наверх</a></footer>
 </div></body></html>

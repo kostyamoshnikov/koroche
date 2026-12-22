@@ -184,7 +184,7 @@ var MINI_CRM_URL = '';
   function visit(url,isPurchase=false){
     if(demo){note(isPurchase?t('Демо · Оплата отключена','Demo · Payments disabled'):t('Демо · Внешние ссылки отключены','Demo · External links disabled'));return;}
     const u=new URL(url);
-    if(u.protocol!=='https:'||!['koroche-dance.ru','aelita-production.ru','vk.com','t.me'].includes(u.hostname))return;
+    if(u.protocol!=='https:'||!['koroche-dance.ru','aelita-production.ru','yulia-bychkova.ru','vk.com','t.me'].includes(u.hostname))return;
     if(supports('6.1')){
       try{if(u.hostname==='t.me')tg.openTelegramLink(u.href);else tg.openLink(u.href);return;}catch{}
     }
@@ -238,7 +238,7 @@ var MINI_CRM_URL = '';
     <div class="links">${link(contact(),t('Написать команде','Message the team'))}${link('https://t.me/koroche_dance','Telegram')}${link('https://vk.com/koroche_dance',t('ВКонтакте','VK'))}
     <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru ${icon('out')}</a>
     <a href="tel:+79605151690">+7 960 515-16-90 ${icon('out')}</a>
-    ${link(site(''),t('Сайт компании','Company website'))}${link(partnerPage(),t('Билеты · «Аэлита»','Tickets · AELITA'))}
+    ${link(site(''),t('Сайт компании','Company website'))}${link('https://yulia-bychkova.ru/?utm_source=koroche_mini&utm_medium=telegram&utm_campaign=programme&utm_content=about',t('Сайт Юлии Бычковой','Yulia Bychkova’s website'))}${link(partnerPage(),t('Билеты · «Аэлита»','Tickets · AELITA'))}
     ${link(site('privacy/'),t('Конфиденциальность','Privacy policy'))}</div><div class="block">${opt()}</div></section>`;
   }
   function subscribe(){

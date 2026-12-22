@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#141414">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,10 +30,7 @@
 <meta name="twitter:title" content="Сюжеты. О земном и небесном — {короче}">
 <meta name="twitter:description" content="«Сюжеты. О земном и небесном» — пластический спектакль Юлии Бычковой и танцевальной компании «Короче». Гастрольный показ на Новой сцене Александринского театра. 12+">
 <meta name="twitter:image" content="https://res.cloudinary.com/kostyamoshnikov/video/upload/so_2/v1784388714/%D0%A1%D0%AE%D0%96%D0%95%D0%A2%D0%AB._%D0%9E_%D0%97%D0%95%D0%9C%D0%9D%D0%9E%D0%9C_%D0%98_%D0%9D%D0%95%D0%91%D0%95%D0%A1%D0%9D%D0%9E%D0%9C_-_%D0%A2%D0%B8%D0%B7%D0%B5%D1%80_2_AELITA_PRODU%D0%A1TION_%D0%90%D0%AD%D0%9B%D0%98%D0%A2%D0%90_%D0%9F%D0%A0%D0%9E%D0%94%D0%90%D0%9A%D0%A8%D0%95%D0%9D_popj7k.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=34">
+<link rel="stylesheet" href="../assets/style.css?v=42">
 <style>
   /* ── Hero видео (только на этой странице) ── */
   .hero{background:var(--ink);overflow:hidden}
@@ -51,10 +48,10 @@
   .hero .hero-eyebrow,.hero .hero-eyebrow::before,.hero .hero-eyebrow::after{color:var(--paper)}
   .hero h1{color:var(--paper)}
   .hero h1 .bk{color:var(--yellow)}
-  .hero .dir{color:rgba(250,250,247,.78)}
+  .hero .dir{color:rgba(255,255,255,.78)}
   .hero .dir strong{color:var(--paper)}
   .hero .dir a{color:var(--yellow)}
-  .hero .note{color:rgba(250,250,247,.62)}
+  .hero .note{color:rgba(255,255,255,.62)}
   .hero .age{border-color:var(--yellow);color:var(--yellow)}
   .teaser-sound-btn{
     position:absolute;bottom:24px;right:24px;z-index:10;
@@ -103,8 +100,10 @@
   ]
 }
 </script>
+<noscript><style>@media(max-width:1120px){body.redesign-v2 > nav{position:static}.nav-in{flex-wrap:wrap}body.redesign-v2 .nav-in .nav-links{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;order:3}body.redesign-v2 .nav-in .burger{display:none}}</style></noscript>
+<script defer src="../assets/stage.js?v=42"></script>
 </head>
-<body>
+<body data-v2-page="stories" data-v2-language="ru" class="redesign-v2 v2-stories">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <nav>
   <div class="nav-in">
@@ -118,7 +117,7 @@
       <a href="../contacts/">Контакты</a>
     </div>
     <a href="../en/stories/" class="lang-switch" style="opacity:.6">EN</a>
-    <button class="burger" aria-label="Меню" aria-expanded="false" onclick="toggleMenu()">
+    <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="mMenu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -128,12 +127,12 @@
 <div class="hero" style="min-height:64svh;padding-top:150px;padding-bottom:40px">
   <div class="hero-mark" aria-hidden="true">{ }</div>
   <div class="hero-video-bg">
-    <video autoplay muted loop playsinline preload="auto" id="hero-video" poster="https://res.cloudinary.com/kostyamoshnikov/video/upload/so_2,q_auto,w_1280,c_limit/v1784388714/%D0%A1%D0%AE%D0%96%D0%95%D0%A2%D0%AB._%D0%9E_%D0%97%D0%95%D0%9C%D0%9D%D0%9E%D0%9C_%D0%98_%D0%9D%D0%95%D0%91%D0%95%D0%A1%D0%9D%D0%9E%D0%9C_-_%D0%A2%D0%B8%D0%B7%D0%B5%D1%80_2_AELITA_PRODU%D0%A1TION_%D0%90%D0%AD%D0%9B%D0%98%D0%A2%D0%90_%D0%9F%D0%A0%D0%9E%D0%94%D0%90%D0%9A%D0%A8%D0%95%D0%9D_popj7k.jpg">
+    <video muted loop playsinline preload="none" id="hero-video" poster="https://res.cloudinary.com/kostyamoshnikov/video/upload/so_2,q_auto,w_1280,c_limit/v1784388714/%D0%A1%D0%AE%D0%96%D0%95%D0%A2%D0%AB._%D0%9E_%D0%97%D0%95%D0%9C%D0%9D%D0%9E%D0%9C_%D0%98_%D0%9D%D0%95%D0%91%D0%95%D0%A1%D0%9D%D0%9E%D0%9C_-_%D0%A2%D0%B8%D0%B7%D0%B5%D1%80_2_AELITA_PRODU%D0%A1TION_%D0%90%D0%AD%D0%9B%D0%98%D0%A2%D0%90_%D0%9F%D0%A0%D0%9E%D0%94%D0%90%D0%9A%D0%A8%D0%95%D0%9D_popj7k.jpg">
       <source src="https://res.cloudinary.com/kostyamoshnikov/video/upload/q_auto,w_1280,c_limit/v1784388714/%D0%A1%D0%AE%D0%96%D0%95%D0%A2%D0%AB._%D0%9E_%D0%97%D0%95%D0%9C%D0%9D%D0%9E%D0%9C_%D0%98_%D0%9D%D0%95%D0%91%D0%95%D0%A1%D0%9D%D0%9E%D0%9C_-_%D0%A2%D0%B8%D0%B7%D0%B5%D1%80_2_AELITA_PRODU%D0%A1TION_%D0%90%D0%AD%D0%9B%D0%98%D0%A2%D0%90_%D0%9F%D0%A0%D0%9E%D0%94%D0%90%D0%9A%D0%A8%D0%95%D0%9D_popj7k.mp4" type="video/mp4">
     </video>
   </div>
   <div class="hero-overlay"></div>
-  <button class="teaser-sound-btn" id="teaser-sound-btn" onclick="toggleTeaserSound(this)" aria-label="Включить звук">
+  <button class="teaser-sound-btn" id="teaser-sound-btn" type="button" onclick="toggleTeaserSound(this)" aria-label="Звук тизера" aria-pressed="false" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
       <path d="M11 5L6 9H2v6h4l5 4V5z"/>
       <line x1="23" y1="9" x2="17" y2="15" class="mute-line"/>
@@ -147,7 +146,7 @@
     <p class="dir">Режиссёр — <strong><a href="../yulia-bychkova/">Юлия Бычкова</a></strong> и танцевальная компания «Короче»</p>
     <p class="note">Гастрольный показ прошёл на Новой сцене Александринского театра, Санкт-Петербург.</p>
     <div class="hero-btns">
-      <a class="btn btn-solid" href="https://t.me/koroche_dance" target="_blank" rel="noopener">Узнать о новых датах</a>
+      <a class="btn btn-solid" href="../tickets/">Афиша и билеты</a>
       <a class="btn btn-line" href="../index.html#repertoire">Весь репертуар</a>
     </div>
   </div>
@@ -159,7 +158,7 @@
       <h2>О проекте</h2>
       <span class="sec-num mono">{ 01 / ЗАМЫСЕЛ }</span>
     </div>
-    <p class="reveal" style="font-size:1.1875rem;color:#2A2824;max-width:64ch;line-height:1.75">Пластический спектакль, в котором переплетаются лёгкость и тяжесть, традиции и современность, реальность и метафора. «Сюжеты» стали первыми гастролями компании в Санкт-Петербурге — спектакль с успехом сыграли на Новой сцене Александринского театра.</p>
+    <p class="reveal" style="font-size:1.1875rem;color:#282828;max-width:64ch;line-height:1.75">Пластический спектакль, в котором переплетаются лёгкость и тяжесть, традиции и современность, реальность и метафора. «Сюжеты» стали первыми гастролями компании в Санкт-Петербурге — спектакль с успехом сыграли на Новой сцене Александринского театра.</p>
   </div>
 </section>
 
@@ -208,9 +207,9 @@
       <h2>Ближайшие показы</h2>
       <span class="sec-num mono grey">{ 04 / АФИША }</span>
     </div>
-    <div class="no-shows reveal" style="background:#141414;border-color:rgba(250,250,247,.15)">
-      <p style="color:#B4B4AE">Ближайших показов пока нет. Подпишитесь — сообщим о новых датах первыми.</p>
-      <a class="btn btn-line" href="https://t.me/koroche_dance" target="_blank" rel="noopener" style="border-color:var(--paper);color:var(--paper)">Узнать о новых датах</a>
+    <div class="no-shows reveal" style="background:#141414;border-color:rgba(255,255,255,.15)">
+      <p style="color:#b4b4b4">Расписание и билеты доступны в афише. Продажу ведёт «Аэлита».</p>
+      <a class="btn btn-line" href="../tickets/" style="border-color:var(--paper);color:var(--paper)">Афиша и билеты</a>
     </div>
   </div>
 </section>
@@ -233,6 +232,7 @@
   <div class="wrap">
     <div class="sec-head reveal"><h2>Отзывы зрителей</h2></div>
     <div id="aud-reviews-list"></div>
+    <noscript><p><a href="../contacts/">Связаться с командой</a></p></noscript>
     <div id="aud-reviews-form-host"></div>
   </div>
 </section>
@@ -252,6 +252,7 @@
         <a href="../index.html#about">О компании</a>
         <a href="../index.html#repertoire">Репертуар</a>
         <a href="../yulia-bychkova/">Юлия Бычкова</a>
+        <a href="https://yulia-bychkova.ru/?utm_source=koroche_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=stories" target="_blank" rel="noopener noreferrer">Сайт Юлии Бычковой</a>
         <a href="../contacts/">Контакты</a>
         <a href="../app/">Приложение</a>
       </div>
@@ -276,41 +277,40 @@
   </div>
 </footer>
 
-<div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Навигация">
+<div class="m-menu" id="mMenu" aria-label="Навигация">
   <nav>
-    <a href="../tickets/" onclick="toggleMenu()">Афиша</a>
-    <a href="../index.html#about" onclick="toggleMenu()">Компания</a>
-    <a href="../index.html#repertoire" onclick="toggleMenu()">Репертуар</a>
-    <a href="../shows/" onclick="toggleMenu()">Археология человеческого</a>
-    <a href="../yulia-bychkova/" onclick="toggleMenu()">Бычкова</a>
-    <a href="../contacts/" onclick="toggleMenu()">Контакты</a>
-    <a href="../en/stories/" class="lang-switch" onclick="toggleMenu()">EN — English version</a>
+    <a href="../tickets/">Афиша</a>
+    <a href="../index.html#about">Компания</a>
+    <a href="../index.html#repertoire">Репертуар</a>
+    <a href="../shows/">Археология человеческого</a>
+    <a href="../yulia-bychkova/">Бычкова</a>
+    <a href="../contacts/">Контакты</a>
+    <a href="../en/stories/" class="lang-switch">EN — English version</a>
   </nav>
   <div class="m-menu-foot">{короче} · неорганизованная танцевальная компания</div>
 </div>
 
 <!-- Cookie Banner -->
-<div id="cookie-banner">
+<div id="cookie-banner" hidden>
   <p>Счётчики включаются, только если вы нажмёте «Принять». Подробнее — в <a href="../cookies/">политике cookies</a> и <a href="../privacy/">политике конфиденциальности</a>.</p>
   <div class="cookie-actions">
-    <button class="cookie-btn cookie-btn-more" onclick="window.location.href='../cookies/'">Подробнее</button>
-    <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Принять</button>
+    <button type="button" class="cookie-btn cookie-btn-more" onclick="declineCookies()">Только необходимые</button>
+    <button type="button" class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">Принять</button>
   </div>
 </div>
-<button id="back-to-top" aria-label="Наверх" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="back-to-top" aria-label="Наверх" type="button">↑</button>
 
 <!-- Telegram виджет -->
 <div class="tg-widget" id="tg-widget">
-  <div class="tg-bubble" id="tg-bubble">Напишите нам — бот ответит мгновенно</div>
   <a class="tg-btn" href="https://t.me/koroche_dance_bot" target="_blank" rel="noopener" aria-label="Написать в Telegram">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.093 13.68l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.88h.219z"/></svg>
     Написать нам
   </a>
 </div>
 
-<script src="/assets/analytics-events.js?v=34"></script>
-<script src="../assets/main.js?v=34"></script>
-<script src="../assets/reviews.js?v=34"></script>
+<script src="/assets/analytics-events.js?v=42"></script>
+<script src="../assets/main.js?v=42"></script>
+<script src="../assets/reviews.js?v=42"></script>
 <script>KorocheReviews.init('stories');</script>
 </body>
 </html>
