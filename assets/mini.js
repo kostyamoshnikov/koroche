@@ -29,7 +29,9 @@ var MINI_CRM_URL = '';
     ticket:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v3m0 3v2m0 3v3'
   };
   const icon=k=>`<svg class="symbol-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
-  let language=param==='en'?'en':'ru',route='home',stack=[],photo=0,query='',filter='all',timer,alertTime;
+  const langKey='koroche.ui.locale';
+  function readLanguage(){if(['en','ru'].includes(param))return param;try{return localStorage.getItem(langKey)==='en'?'en':'ru'}catch{return 'ru'}}
+  let language=readLanguage(),route='home',stack=[],photo=0,query='',filter='all',timer,alertTime;
   let feed=null,feedMode='loading',running=false,epoch=0,sending=false,submitted=false;
   const items=()=>window.KOROCHE_PROGRAMME[language];
   const get=key=>items().find(i=>i.key===key);
@@ -238,7 +240,7 @@ var MINI_CRM_URL = '';
     <div class="links">${link(contact(),t('Написать команде','Message the team'))}${link('https://t.me/koroche_dance','Telegram')}${link('https://vk.com/koroche_dance',t('ВКонтакте','VK'))}
     <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru ${icon('out')}</a>
     <a href="tel:+79605151690">+7 960 515-16-90 ${icon('out')}</a>
-    ${link(site(''),t('Сайт компании','Company website'))}${link('https://yulia-bychkova.ru/?utm_source=koroche_mini&utm_medium=telegram&utm_campaign=programme&utm_content=about',t('Сайт Юлии Бычковой','Yulia Bychkova’s website'))}${link(partnerPage(),t('Билеты · «Аэлита»','Tickets · AELITA'))}
+    ${link(site(''),t('Сайт компании','Company website'))}${link('https://yulia-bychkova.ru/'+t('','en/')+'?utm_source=koroche_mini&utm_medium=telegram&utm_campaign=programme&utm_content=about',t('Сайт Юлии Бычковой','Yulia Bychkova’s website'))}${link(partnerPage(),t('Билеты · «Аэлита»','Tickets · AELITA'))}
     ${link(site('privacy/'),t('Конфиденциальность','Privacy policy'))}</div><div class="block">${opt()}</div></section>`;
   }
   function subscribe(){
@@ -309,7 +311,7 @@ var MINI_CRM_URL = '';
     if(act==='left'||act==='right')slide(act==='left'?-1:1);
     if(act==='lang'){
       const form=$('request'),values=form?['name','phone','email'].map(k=>$(k).value):null;
-      language=t('en','ru');query='';draw(window.scrollY);
+      language=t('en','ru');try{localStorage.setItem(langKey,language)}catch{}try{const u=new URL(location.href);u.searchParams.set('lang',language);history.replaceState(history.state,'',u)}catch{}query='';draw(window.scrollY);
       if(values)values.forEach((v,i)=>{$(['name','phone','email'][i]).value=v;});
     }
     if(act==='back')previous();
