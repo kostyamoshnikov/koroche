@@ -313,7 +313,42 @@ const dict=Object.assign(Object.create(null),{
  "Далее": "Next",
  "Сбросить": "Reset",
  "Нет ответа от сервера входа. Соединение проверится автоматически.": "No response from the sign-in server. The connection will be checked automatically.",
- "Нет связи с редактором. Ввод остался в этой вкладке.": "Editor unavailable. Your input is still in this tab."
+ "Нет связи с редактором. Ввод остался в этой вкладке.": "Editor unavailable. Your input is still in this tab.",
+ "Владелец · Администратор": "Owner · Administrator",
+ "Новые заявки": "New enquiries",
+ "Проекты в работе": "Active projects",
+ "Открытые задачи": "Open tasks",
+ "Ближайшие задачи": "Upcoming tasks",
+ "Все →": "All →",
+ "Открытых задач нет.": "No open tasks.",
+ "＋ Задача": "＋ Task",
+ "Последние действия": "Recent activity",
+ "Журнал →": "Activity log →",
+ "Здесь появятся первые записи.": "New entries will appear here.",
+ "Без синхронизации": "Sync off",
+ "Подключите адрес /exec для афиши. До подключения на сайте доступна ссылка на «Аэлиту».": "Connect the /exec address for the programme. Until then, visitors can use the AELITA link.",
+ "CRM · Адрес таблицы задан": "CRM · Spreadsheet address set",
+ "Отзывы · Таблица доступна": "Reviews · Spreadsheet available",
+ "Редактор · Репозиторий задан": "Editor · Repository set",
+ "Аналитика · Ссылка настроена": "Analytics · Link configured",
+ "Активные": "Active",
+ "Архив": "Archive",
+ "Найдено · 0": "Found · 0",
+ "Нет подходящих записей. Измените условия поиска или откройте другой список.": "No matches. Adjust your search or open another list.",
+ "＋ Контакт": "＋ Contact",
+ "＋ Организация": "＋ Organisation",
+ "＋ Проект": "＋ Project",
+ "＋ Сделка": "＋ Deal",
+ "Просроченные": "Overdue",
+ "Показано 0 из 0": "Showing 0 of 0",
+ "Статус · На модерации ×": "Status · Pending review ×",
+ "Договорённости по сделкам": "Deal agreements",
+ "Запрос · 0": "Enquiry · 0",
+ "Предложение · 0": "Proposal · 0",
+ "Переговоры · 0": "Negotiation · 0",
+ "Согласовано · 0": "Agreed · 0",
+ "Отказ · 0": "Declined · 0",
+ "Суммы указаны по плану. Оплаты здесь не учитываются.": "Amounts are estimates. Payments are tracked separately."
 });
 const current=new URL(location.href),key='kor.ui.language.v1';
 let en=false;
@@ -328,6 +363,27 @@ const norm=s=>s.trim().replace(/\s+/g,' ');
 function translate(s){
  const x=norm(s);
  let val=dict[x];
+  if(!val){
+    const count=x.match(/^(Показано|Найдено) (\d+) из (\d+)$/);
+    if(count)val=(count[1]==='Показано'?'Showing ':'Found ')+count[2]+' of '+count[3];
+    const line=x.match(/^(.+) · (\d[\d\s,.]*[₽%]?)$/);
+    if(line&&dict[line[1]])val=dict[line[1]]+' · '+line[2];
+    const owner=x.match(/^(.+) · (Владелец|Редактор|Сотрудник)$/);
+    if(owner&&dict[owner[2]])val=owner[1]+' · '+dict[owner[2]];
+    if(/^Все \d+ →$/.test(x))val=x.replace('Все','All');
+    if(/^Нажатия · \d+ \/ Клавиатура · \d+ \/ Переходы · \d+$/.test(x))val=x.replace('Нажатия','Clicks').replace('Клавиатура','Keyboard').replace('Переходы','Navigation');
+    if(/^В работе с учётом переговоров и новых сделок · /.test(x))val=x.replace('В работе с учётом переговоров и новых сделок','In progress, including negotiations and new deals');
+    if(/^Только открытые сделки и их незавершённые задачи\. Всего открытых сделок: \d+\.$/.test(x))val=x.replace(/.*: /,'Only open deals and their unfinished tasks. Total open deals: ');
+    if(/^Версия [\d.]+ · исходное содержание$/.test(x))val=x.replace('Версия','Version').replace('исходное содержание','original content');
+    if(/^[а-яё]+, \d+ [а-яё]+ \/ МСК$/i.test(x)||/^[а-яё]+ \d{4} г\.$/i.test(x)){
+      const month=['январ','феврал','март','апрел','ма','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+      val=x.replace(/[а-яё]+/ig,token=>{
+        const i=month.findIndex(m=>token.toLowerCase().startsWith(m)),day=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'].indexOf(token.toLowerCase());
+        return i>=0?['January','February','March','April','May','June','July','August','September','October','November','December'][i]:day>=0?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][day]:token==='МСК'?'MSK':token;
+      }).replace(/ г\.$/,'');
+    }
+  }
+
  if(!val&&/^[А-ЯЁ0-9 ,.:·–—-]+$/iu.test(x)&&/\d/.test(x)) {
   const pattern=x.replace(/\d+/g,'#'),nums=x.match(/\d+/g)||[];
   if(dict[pattern])val=dict[pattern].replace(/#/g,()=>nums.shift()||'');
