@@ -561,3 +561,51 @@ subscribeForm?.addEventListener('submit', event => {
     if (el && el.tagName === 'INPUT' && el.type === 'tel') enhance(el);
   });
 })();
+
+
+// The public feed contains only the published field values for this page.
+;(async()=>{
+ const page=location.pathname.replace(/\/index\.html$/,'').replace(/^\/|\/$/g,'');
+ const {hash,edits}=await fetch('https://koroche-admin.kostyamoshnikov.workers.dev/?published='+encodeURIComponent(page),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json());
+ if(!hash||!edits?.length)return;
+ const source=await fetch(location.pathname,{cache:'no-cache',credentials:'omit'}).then(r=>r.text());
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+ if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)return;
+ let marked=source;
+ const mark='releasefield'+crypto.randomUUID().replaceAll('-','');
+ const values=new Map();
+ for(const {start,length,value} of edits.sort((a,b)=>b.start-a.start)){
+  if(!Number.isInteger(start)||!Number.isInteger(length)||typeof value!=='string')return;
+  const key=mark+start;values.set(key,value);
+  marked=marked.slice(0,start)+key+marked.slice(start+length);
+ }
+ const parse=html=>new DOMParser().parseFromString(html.replace(/<head\b[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;">'),'text/html');
+ const original=parse(source),proof=parse(marked);
+ const updates=[];
+ for(const sel of ['head title','head meta','main img','main a','main h1','main h2','main h3','main h4','main p','main li','main figcaption']){
+  const before=original.querySelectorAll(sel),live=document.querySelectorAll(sel);
+  proof.querySelectorAll(sel).forEach((el,i)=>{
+   const attrs=el.tagName==='IMG'?['src','alt']:el.tagName==='A'?['href','text']:el.tagName==='META'?['content']:['text'];
+   for(const attr of attrs){
+    if(attr==='text'&&el.children.length)continue;
+    const get=n=>attr==='text'?n.textContent:n.getAttribute(attr);
+    const key=get(el);if(!values.has(key))continue;
+    let dest=live[i];const old=get(before[i]);
+    if(!dest||get(dest)!==old||live.length!==before.length){
+     const matches=[...live].filter(n=>get(n)===old);
+     if(matches.length!==1)continue;
+     dest=matches[0];
+    }
+    const value=values.get(key);
+    if(attr==='text'&&dest.children.length)continue;
+    if(attr==='content'&&(dest.hasAttribute('http-equiv')||!['description','og:title','og:image','og:description','twitter:title','twitter:description','twitter:image'].includes(dest.name||dest.getAttribute('property'))))continue;
+    if(attr==='href'||attr==='src'){
+     const url=new URL(value,location.href);
+     if(!['https:',...(attr==='href'?['mailto:','tel:']:[])].includes(url.protocol)||url.username||url.password)continue;
+    }
+    updates.push(()=>{if(attr==='text')dest.textContent=value;else dest.setAttribute(attr,value)});
+   }
+  });
+ }
+ if(updates.length===values.size){updates.forEach(fn=>fn());document.documentElement.dataset.edition='live'}
+})().catch(()=>{});

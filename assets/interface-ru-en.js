@@ -3,6 +3,7 @@
 'use strict';
 if(document.getElementById('ui-language-bar'))return;
 const dict=Object.assign(Object.create(null),{
+ "HTML · только предпросмотр":"HTML · preview only",
  "января": "January",
  "февраля": "February",
  "марта": "March",

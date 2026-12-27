@@ -985,15 +985,23 @@ $('page-history').addEventListener('click', async () => {
   }
   message('history-status', result.commits.length ? entry.title : 'Коммитов для этой страницы нет.');
   for (const commit of result.commits) {
-    const url = safeLink(commit.url, 'github.com');
-    const item = element('li');
-    const link = element(url ? 'a' : 'span', '', commit.message);
-    if (url) {
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
+    const item=element('li');
+    const en=document.documentElement.lang==='en';
+    const label=commit.target===0?(en?'Original version':'Исходная версия'):'#'+commit.target+' · '+new Date(commit.date).toLocaleString(en?'en-GB':'ru-RU',{timeZone:'Europe/Moscow'});
+    item.append(element('strong','',label));
+    if(commit.restored!=null)item.append(element('p','muted',(en?'Restored from ':'Откат к версии ')+commit.restored));
+    if(commit.current)item.append(element('span','muted',en?' · Current':' · Сейчас на сайте'));
+    else if(loadedPage&&loadedPage.key===$('page').value){
+      const restore=element('button','button',en?'Preview rollback':'Предпросмотр отката');
+      restore.type='button';
+      restore.onclick=()=>{
+        if(publishing||previewBusy||!loadedPage||loadedPage.key!==$('page').value)return;
+        if(changes.size||hasFragmentDraft()){message('history-status',en?'Save or discard your local edits first.':'Сначала сохраните или отмените текущие правки.',true);return}
+        dialog.close();
+        previewData({page:entry.path,sha:loadedPage.sha,target:commit.target});
+      };
+      item.append(restore);
     }
-    item.append(link, element('p', 'muted', new Date(commit.date).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })));
     $('history-list').append(item);
   }
 });
@@ -1023,6 +1031,7 @@ function renderPage(html, href) {
 
 function displayPreview(original) {
   if (!preview) return;
+  $('publish').disabled=original||previewOnly||publishing||preview.data.field==='fragment';
   $('original-preview').setAttribute('aria-pressed', original);
   $('updated-preview').setAttribute('aria-pressed', !original);
   renderPage(original ? preview.original : preview.html, pageUrls.get(preview.key).href);
@@ -1037,7 +1046,9 @@ $('back-to-fields').addEventListener('click', () => {
 $('editor').addEventListener('submit', async event => {
   event.preventDefault();
   if (!loadedPage || previewBusy || publishing || $('preview-button').disabled) return;
-  const data = editData();
+  await previewData(editData());
+});
+async function previewData(data){
   clearPreview();
   const sequence = editSequence;
   const key = loadedPage.key;
@@ -1072,25 +1083,18 @@ $('editor').addEventListener('submit', async event => {
     $('preview-content').hidden = false;
     $('preview-empty').hidden = true;
     sizePreview();
-    $('publish').disabled = previewOnly;
-    message('edit-status', previewOnly ? 'Макет готов. Изменения видны только в этой вкладке.' : 'Макет готов. Проверьте правку перед публикацией.');
+    $('publish').disabled = previewOnly||data.field==='fragment';
+    $('publish').textContent = data.target!=null ? (document.documentElement.lang==='en'?'Publish rollback':'Опубликовать откат') : (document.documentElement.lang==='en'?'Publish':'Опубликовать');
+    message('edit-status', previewOnly||data.field==='fragment' ? 'Макет готов. Изменения видны только в этой вкладке.' : 'Макет готов. Проверьте правку перед публикацией.');
     if (!$('site').hidden && !$('workspace').hidden) $('preview-heading').focus();
   } finally {
     previewBusy = false;
     refreshEditor();
     if (failure) showEditFailure(failure);
   }
-});
-
-$('publish').addEventListener('click', () => {
-  if (previewOnly || !preview || publishing) return;
-  const count = $('preview-differences').children.length;
-  $('publish-summary').textContent = pageUrls.get(preview.key).title + ' · Изменений: ' + count;
-  $('publish-dialog').returnValue = '';
-  $('publish-dialog').showModal();
-});
-$('publish-dialog').addEventListener('close', async () => {
-  if (previewOnly || $('publish-dialog').returnValue !== 'confirm' || !preview || publishing) return;
+}
+$('publish').addEventListener('click', async () => {
+  if (previewOnly || !preview || publishing || $('publish').disabled || preview.data.field==='fragment')return;
   const { data, revision } = preview;
   publishing = true;
   protectUnload();
@@ -1107,18 +1111,12 @@ $('publish-dialog').addEventListener('close', async () => {
       failure = result.error === 'network' ? { error: 'publication_unknown' } : result;
       return;
     }
-    if (data.changes) changes.clear();
+    if (data.changes||data.target!=null) changes.clear();
     else fragment = { oldText: '', newText: '' };
     // Если открыт второй режим, оставляем его черновик с исходной ревизией.
     saveDraft();
     await loadPage();
-    message('edit-status', loadedPage ? 'Коммит сохранён. GitHub Pages опубликует его после сборки.' :
-      'Коммит сохранён. Страница пока не перечиталась, попробуйте «Перечитать».');
-    const url = safeLink(result.commitUrl, 'github.com');
-    if (url) {
-      $('commit-link').href = url;
-      $('commit-link').hidden = false;
-    }
+    message('edit-status', document.documentElement.lang==='en'?'Published · #'+result.version:'Опубликовано · №'+result.version);
   } finally {
     publishing = false;
     protectUnload();
