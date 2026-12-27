@@ -2,7 +2,7 @@
 var AFISHA_API_URL = '';
 window.KAfisha = (function(){
   'use strict';
-  const en=document.documentElement.lang==='en',lang=en?'en':'ru',locale=en?'en-GB':'ru-RU';
+  let en=document.documentElement.lang==='en',lang=en?'en':'ru',locale=en?'en-GB':'ru-RU';
   const root=document.getElementById('events-list'),board=document.getElementById('ticket-monitor');
   const current=document.getElementById('live-events');
   const fallback=document.getElementById('feed-status');
@@ -12,15 +12,16 @@ window.KAfisha = (function(){
     closed:en?'Booking closed':'Продажа закрыта',verify:en?'Check with AELITA':'Уточните у «Аэлиты»',
     open:en?'Booking open':'Продажа открыта'
   });
-  const labels={
+  const labels=()=>({
     loading:en?'Checking the schedule…':'Проверяем расписание…',
     empty:en?'No upcoming performances yet. Subscribe for new dates.':'Ближайших показов пока нет. Оставьте заявку, чтобы узнать о новых датах.',
     error:en?'Unable to confirm dates. Check the AELITA schedule.':'Не удалось проверить даты. Сверьтесь с афишей «Аэлиты».',
     off:board?'Подключите адрес /exec для афиши. До подключения на сайте доступна ссылка на «Аэлиту».':
       en?'AELITA handles ticket sales. Check their schedule for current dates.':'Билеты продаёт «Аэлита». Ближайшие даты смотрите в её афише.'
-  };
+  });
   const dt=(ts,options)=>new Intl.DateTimeFormat(locale,{timeZone:'Europe/Moscow',...options}).format(ts);
   const el=(tag,cls,value)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(value)x.textContent=value;return x;};
+  let lastMode='';
   let timer=0,expiry=0,seq=0,last=null,pending=false,started=false;
   function salesLink(id,en){
     if(!/^[a-z0-9][a-z0-9_-]{0,119}$/i.test(id))throw Error('id');
@@ -68,22 +69,23 @@ window.KAfisha = (function(){
   function render(mode,data){
     clearTimeout(expiry);
     const now=Date.now(),events=data?parse(data,now):[],open=events.filter(e=>e.url).length;
-    last=data||null;
-    const message=labels[mode]||(events.length?'':labels.empty);
+    last=data||null;lastMode=mode;
+    const message=labels()[mode]||(events.length?'':labels().empty);
     if(board){
       const badge=board.querySelector('.tag');
       badge.className='tag '+(mode==='error'?'late':data?'good':'');
-      badge.textContent=data?'Обновлено в '+dt(data.checked,{hour:'2-digit',minute:'2-digit'})+' МСК':mode==='off'?'Без синхронизации':mode==='error'?'Нет связи':'Обновление';
+      badge.textContent=data?(en?'Updated at ':'Обновлено в ')+dt(data.checked,{hour:'2-digit',minute:'2-digit'})+(en?' MSK':' МСК'):
+        mode==='off'?(en?'Sync off':'Без синхронизации'):mode==='error'?(en?'Offline':'Нет связи'):(en?'Updating':'Обновление');
       const rows=board.querySelector('[data-sales]');
       rows.replaceChildren();
       if(events.length){
-        rows.append(el('p','', 'Показов в афише · '+events.length+'   /   В продаже · '+open));
+        rows.append(el('p','', (en?'Scheduled · ':'Показов в афише · ')+events.length+(en?'   /   On sale · ':'   /   В продаже · ')+open));
         for(const e of events){
           const item=el('div','mini'),block=el('div');
           block.append(el('strong','',e.copy.title),el('small','',[dt(e.start,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),e.copy.city,e.url&&e.copy.price].filter(Boolean).join(' · ')));
           item.append(block,el('span','tag '+(e.url?'good':''),e.caption));rows.append(item);
         }
-      }else rows.append(el('p','',data?'Ближайших показов в афише компании нет.':message));
+      }else rows.append(el('p','',data?(en?'No upcoming performances.':'Ближайших показов в афише компании нет.'):message));
     }
     if(root && current){
       current.replaceChildren(...events.map(eventNode));
@@ -110,7 +112,7 @@ window.KAfisha = (function(){
     started=true;clearTimeout(timer);
     const url=AFISHA_API_URL || (board&&typeof ADMIN_API_URL==='string'?ADMIN_API_URL:'') ||
       (root&&typeof CRM_INTAKE_URL==='string'?CRM_INTAKE_URL:'');
-    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){render('off');return;}
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)&&!(board&&url==='https://koroche-admin.kostyamoshnikov.workers.dev/')){render('off');return;}
     pending=true;
     const run=++seq;
     if(!last)render('loading');
@@ -121,6 +123,10 @@ window.KAfisha = (function(){
     finally{if(run===seq){pending=false;timer=setTimeout(()=>{if(!document.hidden)refresh();},90000);}}
   }
   function stop(){started=pending=false;seq++;clearTimeout(timer);clearTimeout(expiry);last=null;}
+  if(board)document.addEventListener('koroche:language',()=>{
+    en=document.documentElement.lang==='en';lang=en?'en':'ru';locale=en?'en-GB':'ru-RU';
+    if(started){try{render(lastMode,last);}catch{render('loading');refresh();}}
+  });
   if(root&&current)refresh();
   document.addEventListener('visibilitychange',()=>{if(started&&!document.hidden)refresh();});
   window.addEventListener('pageshow',ev=>{if(started&&ev.persisted)refresh();});

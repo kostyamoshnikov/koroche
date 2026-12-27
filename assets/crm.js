@@ -22,7 +22,7 @@ window.KCRM = (() => {
     crm_link:'Проверьте связи. Проекты задачи и сделки должны совпадать.',crm_amount:'Проверьте сумму. Допустимо до двух знаков после запятой.',
     crm_duplicate:'Контакт с таким телефоном или почтой уже есть. Проверьте также архив.',
     crm_ambiguous:'Есть несколько совпадений или контакт в архиве. Сначала сверьте карточки.',
-    server_error:'Сервер не подтвердил операцию. Проверьте доступ к таблице и обновите список.'
+    server_error:'Сервер не подтвердил запись. Обновите список перед повтором.'
   };
   const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
   const val=(id)=>$(id)?.value||'';
@@ -34,7 +34,7 @@ window.KCRM = (() => {
   const fields=t=>['name','status',...keys[t].split(' '),'owner','description'];
   const label=(t,k)=>k==='name'&&['contacts','leads'].includes(t)?'Имя':k==='date'&&t==='projects'?'Дата проекта':labels[k];
   const path=r=>'#crm/'+r.type+'/'+encodeURIComponent(r.id);
-  const a=(r,title)=>`<a href="${path(r)}">${esc(title||r.name)}</a>`;
+  const a=(r,title)=>`<a ${r.managed?"":"data-user-text"} href="${path(r)}">${esc(title||r.name)}</a>`;
   const btn=(act,text,css='')=>`<button type="button" class="button ${css}" data-do="${act}">${text}</button>`;
   const opts=(arr,v='')=>arr.map(x=>{const [key,text]=Array.isArray(x)?x:[x,x];return `<option value="${esc(key)}" ${key===v?'selected':''}>${esc(text)}</option>`;}).join('');
   let rows=[],type='contacts',id='',role='',actor='',busy=false,ready=false,loadingCrm=false,seq=0,mode='active',filter={},page=0;
@@ -123,7 +123,7 @@ window.KCRM = (() => {
     return all.flatMap(r=>(r.history||[]).map(h=>({...h,r}))).sort((a,b)=>b.at.localeCompare(a.at));
   }
   function miniEvent(h){
-    return `<div class="mini evt"><div>${a(h.r)}<small>${esc(h.text)}</small></div><small>${esc(h.actor)} · ${date(h.at)}</small></div>`;
+    return `<div class="mini evt"><div>${a(h.r)}<small ${h.userText?"data-user-text":""}>${esc(h.text)}</small></div><small>${esc(h.actor)} · ${date(h.at)}</small></div>`;
   }
   function selected(){
     const text=(filter.q||'').toLowerCase().trim();
@@ -170,7 +170,7 @@ window.KCRM = (() => {
     let list=all.slice(30*page,30*(page+1));
     const head=journal?'':`<div class="rec head"><span>${one[type]}</span><span>Статус</span><span>Ответственный</span><span>${keys[type].includes('date')?'Срок':'Обновлено'}</span><span></span></div>`;
     $('crm-body').innerHTML=`<div class="list-caption"><span role="status">Найдено · ${all.length}</span>${end?`<div class="actions">${page?btn('prev','←'):''} ${page+1} / ${end+1} ${page<end?btn('next','→'):''}</div>`:''}</div>
-      <div class="panel records">${list.length?head+list.map(r=>journal?miniEvent(r):`<a class="rec" href="${path(r)}"><div><strong>${esc(r.name)}</strong><small>${r.managed?'Автоматически · ':''}${esc(detail(r))}</small></div>
+      <div class="panel records">${list.length?head+list.map(r=>journal?miniEvent(r):`<a class="rec" href="${path(r)}"><div><strong ${r.managed?"":"data-user-text"}>${esc(r.name)}</strong><small>${r.managed?'Автоматически · ':''}${esc(detail(r))}</small></div>
       <span>${tag(r)}</span><span>${esc(r.owner||'Не назначен')}</span><span class="${isLate(r)?'warn':''}">${date(keys[type].includes('date')?r.date:r.updated)||'—'}</span><span aria-hidden="true">→</span></a>`).join(''):'<p class="empty">Нет подходящих записей. Измените условия поиска или откройте другой список.</p>'}</div>`;
     const exp=$('crm-tools').querySelector('[data-do="export"]'); if(exp)exp.disabled=!all.length;
   }
@@ -191,7 +191,7 @@ window.KCRM = (() => {
       else if(k==='phone')value=`<a href="tel:${r[k].replace(/[^\d+]/g,'')}">${value}</a>`;
       else if(k==='email')value=`<a href="mailto:${encodeURIComponent(r[k])}">${value}</a>`;
       else if(k==='date')value=date(r[k]);
-      return `<div><dt>${label(type,k)}</dt><dd>${value}</dd></div>`;
+      return `<div><dt>${label(type,k)}</dt><dd ${k==="owner"&&r[k]===actor?"":"data-user-text"}>${value}</dd></div>`;
     }).join('');
     let intake='';
     if(type==='leads' && r.status==='Новая' && edit){
@@ -200,12 +200,12 @@ window.KCRM = (() => {
       ${found.length>1||found[0]?.archived?'<p>Сначала сверьте карточки контактов.</p>':btn('accept',found.length?'Связать с контактом':'Создать контакт','primary')}</div>`;
     }
     $('crm-body').innerHTML=`<div class="twocol"><div class="panel profile"><div class="actions">${tag(r)}${r.archived?'Архив':''}</div>
-      <h2>${esc(r.name)}</h2><dl>${info}</dl>${intake}${managed}
+      <h2 ${r.managed?"":"data-user-text"}>${esc(r.name)}</h2><dl>${info}</dl>${intake}${managed}
       <div class="actions">${edit&&type!=='leads'?btn('edit','Изменить','primary'):''}${edit&&type==='tasks'?btn('done',r.status==='Готово'?'Вернуть в работу':'Завершить'):''}
       ${edit&&Object.values(link).includes(type)?btn('new-tasks','＋ Задача'):''}${!limited()?btn('toggle',r.archived?'Восстановить':'В архив'):''}</div>
       ${links.length?'<h3>Связанные карточки</h3>'+links.map(x=>`<div class="mini">${a(x)}<small>${one[x.type]}${x.archived?' · Архив':''}</small></div>`).join(''):''}</div>
       <div class="panel"><div class="section-head"><h3>Журнал касаний</h3>${edit?btn('note','＋ Запись'):''}</div>
-      ${r.history.map(h=>`<div class="touch"><small>${date(h.at)} · ${new Date(h.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'})} МСК · ${esc(h.actor)}</small><p>${esc(h.text)}</p></div>`).join('')}</div></div>`;
+      ${r.history.map(h=>`<div class="touch"><small>${date(h.at)} · ${new Date(h.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'})} МСК · ${esc(h.actor)}</small><p ${h.userText?"data-user-text":""}>${esc(h.text)}</p></div>`).join('')}</div></div>`;
   }
   function input(k,t,r){
     const v=r[k]||'', required=['status','name'].includes(k)||(k==='date'&&t==='tasks');
@@ -268,7 +268,7 @@ window.KCRM = (() => {
     if(limited()||type==='journal')return;
     const all=selected(),cols=fields(type);
     const cell=x=>'"'+String(x??'').replace(/^(\s*[=+@-]|[\r\n\t])/,"'$1").replaceAll('"','""')+'"';
-    const result=[['ID',...cols.map(k=>label(type,k)),'Архив','Обновлено'],...all.map(r=>[r.id,...cols.map(k=>get(r,k)),r.archived?'Да':'Нет',r.updated])];
+    const result=[['ID',...cols.map(k=>uiText(label(type,k))),uiText('Архив'),uiText('Обновлено')],...all.map(r=>[r.id,...cols.map(k=>k==='status'||(k==='owner'&&r.owner===actor)?uiText(get(r,k)):get(r,k)),uiText(r.archived?'Да':'Нет'),r.updated])];
     download('\ufeff'+result.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8','koroche-'+type+'.csv');
     message('crm-status','Строк в CSV · '+all.length);
   }

@@ -53,7 +53,7 @@ const dict=Object.assign(Object.create(null),{
  "Адрес": "Address",
  "Дата": "Date",
  "Ссылка": "Link",
- "Фото": "Photos",
+ "Фото": "Image",
  "Текст": "Text",
  "Заголовок": "Heading",
  "Поиск": "Search",
@@ -201,7 +201,7 @@ const dict=Object.assign(Object.create(null),{
  "Публикуем страницу…": "Publishing page…",
  "Черновик в памяти вкладки. Скачайте его перед закрытием.": "The draft is in this tab. Download it before closing.",
  "Черновик сохранён в этой вкладке.": "Draft saved in this tab.",
- "Удалить черновик этой страницы?": "Delete this page draft?",
+ "Удалить черновик этой страницы?": "Delete the draft for this page?",
  "Загружаем историю…": "Loading history…",
  "Коммитов для этой страницы нет.": "No commits for this page.",
  "Собираем макет…": "Building preview…",
@@ -265,6 +265,8 @@ const dict=Object.assign(Object.create(null),{
  "Загрузка страниц…": "Loading pages…",
  "Открыть страницу ↗": "Open page ↗",
  "История": "History",
+ "Откройте историю страницы в GitHub под своей учётной записью.": "Sign in to GitHub to view this page’s history.",
+ "История страницы в GitHub ↗": "Page history on GitHub ↗",
  "Перечитать": "Reload",
  "Восстановить": "Restore",
  "Что изменить": "What to edit",
@@ -351,11 +353,11 @@ const dict=Object.assign(Object.create(null),{
  "Суммы указаны по плану. Оплаты здесь не учитываются.": "Amounts are estimates. Payments are tracked separately.",
  "Все статусы": "All statuses",
  "Новая": "New",
- "Разобрана": "Reviewed",
+ "Разобрана": "Processed",
  "На связи": "In touch",
  "Постоянный": "Regular",
  "Пауза": "On hold",
- "Переговоры": "Negotiation",
+ "Переговоры": "Negotiations",
  "Партнёр": "Partner",
  "План": "Planned",
  "В работе": "In progress",
@@ -402,13 +404,101 @@ const dict=Object.assign(Object.create(null),{
  "Инструкция для начинающих странников · /en/instruction/": "A Guide for Novice Wanderers · /en/instruction/",
  "Серебряные облака · /en/serebryanye-oblaka/": "Silver Clouds · /en/serebryanye-oblaka/",
  "БалалайкМи · /en/balalaykmi/": "BalalaikMe · /en/balalaykmi/",
- "Техника воздухоплавания · /en/tehnika-vozduhoplavaniya/": "The Art of Ballooning · /en/tehnika-vozduhoplavaniya/"
+ "Техника воздухоплавания · /en/tehnika-vozduhoplavaniya/": "The Art of Ballooning · /en/tehnika-vozduhoplavaniya/",
+ "Слишком много попыток. Повторите вход через 10 минут.": "Too many attempts. Try again in 10 minutes.",
+ "Можно сохранять черновики и смотреть макет. Для публикации нужен доступ к GitHub.": "Save a draft or preview the page. Publishing requires GitHub access.",
+ "Макет готов. Изменения видны только в этой вкладке.": "Preview ready. Changes are only visible in this tab.",
+ "Загружаем страницу…": "Loading page…",
+ "CRM · Закрытая база подключена": "CRM · Private database connected",
+ "Отзывы · Модерация не подключена": "Reviews · Moderation not connected",
+ "Редактор · Только предпросмотр": "Editor · Preview only",
+ "Аналитика · Ссылка не настроена": "Analytics · Not connected",
+ "Для модерации нужен доступ к таблице отзывов.": "Moderation requires access to the reviews spreadsheet.",
+ "Владелец": "Owner",
+ "Обновлено": "Updated",
+ "Да": "Yes",
+ "Нет": "No",
+ "Описание изображения": "Image description",
+ "Адрес ссылки": "Link URL",
+ "Карточка создана": "Record created",
+ "Карточка обновлена": "Record updated",
+ "В архиве": "Archived",
+ "Возвращено из архива": "Restored from archive",
+ "Имя *": "Name *",
+ "Статус *": "Status *",
+ "Название *": "Name *",
+ "Срок *": "Due date *",
+ "Категория": "Category",
+ "Электронная почта": "Email",
+ "Город": "City",
+ "Организация": "Organization",
+ "Проект": "Project",
+ "Без связи": "No link",
+ "Источник": "Source",
+ "Ответственный": "Assigned to",
+ "Комментарий": "Notes",
+ "Дата проекта": "Project date",
+ "Площадка": "Venue",
+ "Для подтверждённого проекта с датой CRM поставит проверку площадки накануне.": "If a project is confirmed and dated, the CRM schedules a venue check for the day before.",
+ "Сделка": "Deal",
+ "Укажите срок, чтобы создать напоминание о следующем контакте. Согласование или отказ закроет его.": "Set a due date for the next follow-up. Agreeing or declining the deal closes the reminder.",
+ "План, ₽": "Target, ₽",
+ "Срок": "Due date",
+ "Задача": "Task",
+ "В архив": "Archive",
+ "Журнал касаний": "Contact history",
+ "＋ Запись": "＋ Add note",
+ "Сохранено": "Saved",
+ "Название": "Name",
+ "Запись в журнал": "Add a note",
+ "Результат разговора или заметка": "Conversation outcome or note",
+ "Вернуть в работу": "Reopen",
+ "Завершить": "Complete",
+ "Связанные карточки": "Related records",
+ "Нет связи": "Offline",
+ "Сервер не подтвердил операцию. Проверьте доступ к таблице и обновите список.": "The server did not confirm the operation. Check database access and refresh the list.",
+ "Проверьте название и заполнение полей.": "Check the name and required fields.",
+ "Карточка изменилась. Скопируйте свой текст, закройте окно и обновите список.": "This record was changed. Copy your edits, close the dialog and reload the list.",
+ "Проверьте номер телефона.": "Check the phone number.",
+ "Проверьте адрес почты.": "Check the email address.",
+ "Укажите корректную дату.": "Enter a valid date.",
+ "Проверьте связи. Проекты задачи и сделки должны совпадать.": "The task and the deal must refer to the same project.",
+ "Проверьте сумму. Допустимо до двух знаков после запятой.": "Enter an amount with up to two decimal places.",
+ "Контакт с таким телефоном или почтой уже есть. Проверьте также архив.": "This email or phone number is already in use. Check archived contacts too.",
+ "Есть несколько совпадений или контакт в архиве. Сначала сверьте карточки.": "Multiple or archived contacts match. Review them first.",
+ "Не назначен": "Unassigned",
+ "Все сотрудники": "All staff",
+ "Все города": "All cities",
+ "Все проекты": "All projects",
+ "Сервер не подтвердил запись. Обновите список перед повтором.": "Save not confirmed. Reload the list before trying again.",
+ "Проверить заявку": "Review request",
+ "Сверить время и площадку": "Check time and venue",
+ "Связаться по сделке": "Follow up on deal",
+ "Задача создана": "Task created",
+ "Задача закрыта": "Task closed",
+ "Автоматически": "Automatic",
+ "Уже есть контакт": "Contact already exists",
+ "Обновлено по связанной карточке": "Updated from linked record",
+ "Источник перенесён в архив": "Source record archived",
+ "Автоматическая задача": "Automatic task",
+ "Ручное ведение": "Managed manually",
+ "Сохраняем…": "Saving…",
+ "После ручного изменения задача больше не обновляется автоматически.": "Manual changes turn off automatic updates for this task.",
+ "Найдено": "Found",
+ "Личная CRM · Записи хранятся на устройстве. Публикация и внешние сервисы отключены.": "Local CRM · Records stay on this device. Publishing and external services are disabled.",
+ "Логин для личного режима": "Local username",
+ "Оставьте пустым": "Leave blank",
+ "Локально": "Local",
+ "Локально · Администратор": "Local · Administrator",
+ "Личный журнал на устройстве": "Private log on this device",
+ "Локальная версия без синхронизации.": "Local version. Sync is off.",
+ "Модерация отключена в локальной версии.": "Moderation is disabled in local mode."
 });
 const current=new URL(location.href),key='kor.ui.language.v1';
 let en=false;
 try{en=localStorage.getItem(key)==='en'}catch{}
 if(['en','ru'].includes(current.searchParams.get('lang')))en=current.searchParams.get('lang')==='en';
-const originals=new WeakMap(),attrs=['aria-label','placeholder','title','alt','aria-description'];
+const originals=new WeakMap(),attrs=['aria-label','placeholder','title','alt','aria-description','label'];
 const skip='script,style,noscript,svg,code,pre,template,[translate="no"],[contenteditable]:not([contenteditable=false]),#ui-language-bar,[data-user-text],[data-user-content],.note-body,.entry-text,.preview-body,.review-body,.review-text,.note-text,.private-text,.diary-note,.record-text';
 const bar=document.createElement('div'),btn=document.createElement('button');
 bar.id='ui-language-bar';bar.className='ui-language';btn.type='button';bar.append(btn);
@@ -417,6 +507,23 @@ const norm=s=>s.trim().replace(/\s+/g,' ');
 function translate(s){
  const x=norm(s);
  let val=dict[x];
+ if(!val){
+  if(x.startsWith('← ') && dict[x.slice(2)])val='← '+dict[x.slice(2)];
+  if(/^Строк в CSV · \d+$/.test(x))val=x.replace('Строк в CSV','CSV rows');
+  const grouped=x.match(/^(Проверить заявку|Сверить время и площадку|Связаться по сделке|Задача создана|Задача закрыта|Автоматически|Уже есть контакт) · (.+)$/);
+  if(grouped&&dict[grouped[1]])val=dict[grouped[1]]+' · '+(dict[grouped[2]]||grouped[2]);
+  const transition=x.split(' → ');
+  if(transition.length===2&&dict[transition[0]]&&dict[transition[1]])val=transition.map(k=>dict[k]).join(' → ');
+  const shortDate=x.match(/^((?:Владелец|Автоматически) · )?(\d{1,2}) ([а-яё]{3,5})\.? (\d{4}) г\.( · \d\d:\d\d МСК)?( · (?:Владелец|Автоматически))?$/i);
+  if(shortDate){
+    const m=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'].indexOf(shortDate[3].slice(0,3));
+    if(m>=0)val=(shortDate[1]?dict[shortDate[1].split(' · ')[0]]+' · ':'')+shortDate[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+shortDate[4]+(shortDate[5]||'').replace('МСК','MSK')+(shortDate[6]?' · '+dict[shortDate[6].slice(3)]:'');
+  }
+  const label=x.match(/^(Заголовок|Описание изображения|Фото|Адрес ссылки|Текст|Было|Станет) · (.+)$/);
+  if(label)val=(dict[label[1]]||label[1])+' · '+(dict[label[2]]||label[2]);
+  if(x.startsWith('Сейчас: '))val='Current: '+x.slice(8);
+  if(/^Изменено полей: [0-9]+$/.test(x))val=x.replace('Изменено полей','Fields changed');
+ }
   if(!val){
     const count=x.match(/^(Показано|Найдено) (\d+) из (\d+)$/);
     if(count)val=(count[1]==='Показано'?'Showing ':'Found ')+count[2]+' of '+count[3];
@@ -469,10 +576,12 @@ function visit(n){
  for(const a of attrs)if(n.hasAttribute(a))set(n,a,n.getAttribute(a));
  for(const c of n.childNodes)visit(c);
 }
+window.korocheUI={text:value=>en?translate(value):value};
 function paint(){
  document.documentElement.lang=en?'en':'ru';
  btn.textContent=en?'RU':'EN';btn.lang=en?'ru':'en';btn.setAttribute('aria-label',en?'Русский':'English');
  visit(document.documentElement);
+ document.dispatchEvent(new Event('koroche:language'));
 }
 btn.addEventListener('click',()=>{
  en=!en;

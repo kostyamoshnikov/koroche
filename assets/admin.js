@@ -1,7 +1,7 @@
 'use strict';
 
-// URL веб-приложения Apps Script, оканчивающийся на /exec.
-const ADMIN_API_URL = '';
+// Только адрес проверенного сервера админки. Пароль и токены в исходниках не хранятся.
+const ADMIN_API_URL = 'https://koroche-admin.kostyamoshnikov.workers.dev/';
 const SESSION_KEY = 'koroche_admin_session';
 // Сохраняем ключи v48, чтобы существующие черновики открылись после обновления.
 const DRAFT_PREFIX = 'koroche_edit_v48:';
@@ -16,7 +16,10 @@ const storage = {
 };
 const $ = id => document.getElementById(id);
 const views = ['overview', 'crm', 'reviews', 'site', 'reports'];
+const uiText = s => window.korocheUI?.text(s) ?? s;
+let previewOnly = true;
 const errors = {
+  rate_limit: 'Слишком много попыток. Повторите вход через 10 минут.',
   invalid_key: 'Проверьте логин и пароль.',
   forbidden: 'Недостаточно прав для этого действия.',
   admin_upgrade: 'Обновите Apps Script админки до v50. Порядок описан в _tools/admin/README.md.',
@@ -89,6 +92,8 @@ async function request(action, data = {}) {
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(30000),
+      keepalive: action === 'logout',
+      redirect: 'error',
       body: JSON.stringify({ action, token: sentToken, ...data }),
     });
     const result = await response.json();
@@ -103,7 +108,8 @@ async function request(action, data = {}) {
 
 function signOut(reason = '') {
   if (!reason && (publishing || moderating)) return;
-  if (!reason && (lastDraftKey || drafts.size) && !window.confirm('Удалить черновики этой вкладки и выйти?')) return;
+  if (!reason && (lastDraftKey || drafts.size) && !window.confirm(uiText('Удалить черновики этой вкладки и выйти?'))) return;
+  if (!reason && token) void request('logout');
   window.KCRM?.reset();
   window.KAfisha?.stop();
   token = '';
@@ -342,14 +348,17 @@ async function loadDashboard() {
     fillReviewShows();
     renderReports(stats);
     const readiness = result.readiness || { reviews: !!reviews, editor: true, analytics: !!stats.analyticsWeeklyReportUrl };
+    previewOnly = !readiness.editor;
+    $('preview-mode').hidden = !previewOnly;
+    $('publish').hidden = previewOnly;
     $('readiness').replaceChildren(...[
-      ['CRM', readiness.crm ? 'Адрес таблицы задан' : 'Укажите CRM_SHEET_ID в настройках сервера'],
-      ['Отзывы', readiness.reviews ? 'Таблица доступна' : 'Проверьте REVIEWS_SHEET_ID и доступ к таблице'],
-      ['Редактор', readiness.editor ? 'Репозиторий задан' : 'Репозиторий или токен GitHub не задан'],
+      ['CRM', readiness.crm ? 'Закрытая база подключена' : 'Укажите CRM_SHEET_ID в настройках сервера'],
+      ['Отзывы', readiness.reviews ? 'Таблица доступна' : 'Модерация не подключена'],
+      ['Редактор', readiness.editor ? 'Репозиторий задан' : 'Только предпросмотр'],
       ['Аналитика', readiness.analytics ? 'Ссылка настроена' : 'Ссылка не настроена'],
     ].map(([title, state]) => element('li', '', title + ' · ' + state)));
     statuses.forEach(id => message(id));
-    if (!reviews && !window.KCRM?.limited()) message('review-status', 'Таблица отзывов недоступна. Проверьте подключение и нажмите «Обновить».', true);
+    if (!reviews && !window.KCRM?.limited()) message('review-status', 'Для модерации нужен доступ к таблице отзывов.', true);
   } finally {
     loading = false;
     renderReviews();
@@ -422,7 +431,7 @@ function renderReviews() {
   const id = reviewId();
   const detail = id !== null;
   $('review-detail').hidden = !detail;
-  $('review-filters').hidden = detail;
+  $('review-filters').hidden = detail || !reviews;
   $('review-list').hidden = detail;
   $('review-tools').hidden = detail || !reviews;
   if (detail) {
@@ -605,7 +614,7 @@ function fillPageOptions(selected = $('page').value) {
   const empty = element('option', '', 'Выберите страницу');
   empty.value = '';
   for (const [key, entry] of pageUrls) {
-    if (key !== selected && !entry.title.toLocaleLowerCase('ru').includes(query)) continue;
+    if (key !== selected && !(entry.title+" "+uiText(entry.title)).toLocaleLowerCase('ru').includes(query)) continue;
     const option = element('option', '', entry.title);
     option.value = key;
     groups[Number(entry.english)].append(option);
@@ -770,7 +779,7 @@ async function loadPage() {
     return;
   }
   storage.set(LAST_PAGE, key);
-  message('edit-status', 'Читаем страницу из GitHub…');
+  message('edit-status', 'Загружаем страницу…');
   const result = await request('siteEditRead', { page: entry.path });
   if (sequence !== loadSequence) return;
   pageLoadBusy = false;
@@ -934,7 +943,7 @@ $('restore-draft').addEventListener('click', () => {
 
 $('delete-draft').addEventListener('click', () => {
   const key = $('page').value;
-  if (!readDraft(key) || !window.confirm('Удалить черновик этой страницы?')) return;
+  if (!readDraft(key) || !window.confirm(uiText('Удалить черновик этой страницы?'))) return;
   forgetDraft(key);
   $('saved-draft').hidden = true;
   fillFields();
@@ -958,7 +967,22 @@ $('page-history').addEventListener('click', async () => {
   dialog.showModal();
   const result = await request('siteEditHistory', { page: entry.path });
   if (!dialog.open || sequence !== historySequence) return;
-  if (!result.ok || !Array.isArray(result.commits)) { fail('history-status', result); return; }
+  if (!result.ok || !Array.isArray(result.commits)) {
+    if (!['github_error','network','no_github_repo'].includes(result.error)) {
+      fail('history-status', result);
+      return;
+    }
+    message('history-status', 'Откройте историю страницы в GitHub под своей учётной записью.');
+    const item = element('li');
+    const link = element('a', '', 'История страницы в GitHub ↗');
+    const path = entry.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    link.href = 'https://github.com/kostyamoshnikov/koroche/commits/main/' + (path ? path + '/' : '') + 'index.html';
+    link.rel = 'noopener noreferrer';
+    link.target = '_blank';
+    item.append(link);
+    $('history-list').append(item);
+    return;
+  }
   message('history-status', result.commits.length ? entry.title : 'Коммитов для этой страницы нет.');
   for (const commit of result.commits) {
     const url = safeLink(commit.url, 'github.com');
@@ -1048,8 +1072,8 @@ $('editor').addEventListener('submit', async event => {
     $('preview-content').hidden = false;
     $('preview-empty').hidden = true;
     sizePreview();
-    $('publish').disabled = false;
-    message('edit-status', 'Макет готов. Проверьте правку перед публикацией.');
+    $('publish').disabled = previewOnly;
+    message('edit-status', previewOnly ? 'Макет готов. Изменения видны только в этой вкладке.' : 'Макет готов. Проверьте правку перед публикацией.');
     if (!$('site').hidden && !$('workspace').hidden) $('preview-heading').focus();
   } finally {
     previewBusy = false;
@@ -1059,14 +1083,14 @@ $('editor').addEventListener('submit', async event => {
 });
 
 $('publish').addEventListener('click', () => {
-  if (!preview || publishing) return;
+  if (previewOnly || !preview || publishing) return;
   const count = $('preview-differences').children.length;
   $('publish-summary').textContent = pageUrls.get(preview.key).title + ' · Изменений: ' + count;
   $('publish-dialog').returnValue = '';
   $('publish-dialog').showModal();
 });
 $('publish-dialog').addEventListener('close', async () => {
-  if ($('publish-dialog').returnValue !== 'confirm' || !preview || publishing) return;
+  if (previewOnly || $('publish-dialog').returnValue !== 'confirm' || !preview || publishing) return;
   const { data, revision } = preview;
   publishing = true;
   protectUnload();
