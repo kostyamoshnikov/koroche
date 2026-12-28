@@ -8,15 +8,22 @@
   const ua = navigator.userAgent;
   const apple = /iPhone|iPod|iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(ua) && !apple;
+  // A WebView or an external app link alone does not identify our Android app.
+  const product = bar.dataset.product;
+  const packageName = {
+    Koroche: 'ru.korochedance.web'
+  }[product];
+  const source = /^android-app:\/\/([^/?#]+)(?:[/?#]|$)/i.exec(document.referrer);
+  const ownApp = !!source && source[1] === packageName;
   const installed = () => navigator.standalone === true ||
     matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches ||
-    matchMedia('(display-mode: fullscreen)').matches || /^android-app:\/\//.test(document.referrer) ||
-    / AelitaCrew\/| AelitaApp\/| AelitaAndroid\/|; wv\)/i.test(ua);
+    matchMedia('(display-mode: fullscreen)').matches ||
+    ownApp;
   let muted = false;
   try { muted = Number(localStorage.getItem(key)) > Date.now(); } catch {}
   const select = s => bar.querySelector(s);
   const apk = select('.mo-get'), ios = select('.mo-ios'), close = select('.mo-close');
-  const crew = bar.dataset.product === 'CREW';
+  const crew = product === 'CREW';
   const langSwitch = select('.mo-lang');
   let override = '';
   if (crew) {
