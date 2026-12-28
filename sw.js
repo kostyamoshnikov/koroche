@@ -7,7 +7,7 @@
 // С koroche-v22 — один источник (см. _tools/bump_version.py: он
 // поднимает число здесь и переписывает ?v=N везде разом).
 const SITE_VERSION = 43;
-const STATIC_CACHE = `koroche-static-v${SITE_VERSION}`;
+const STATIC_CACHE = `koroche-static-v${SITE_VERSION}-download`;
 
 // Страницы и ресурсы для предварительного кэширования при установке
 const PRECACHE_URLS = [

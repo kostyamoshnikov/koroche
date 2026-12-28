@@ -107,6 +107,7 @@ footer p{font-size:0.75rem;color:var(--grey)}
 footer a{color:var(--yellow)}
 .hero{background:#111111!important;color:#fff}.hero .subtitle{color:#f4f4f4}.hero h1{color:#fff}.install-btn{background:#e4e4e4;color:#141414}
 </style>
+<!-- mobile-offer:files --><link rel="stylesheet" href="/mobile-offer.css"><script defer src="/mobile-offer.js"></script><!-- mobile-offer:loaded -->
 </head>
 <body data-v2-page="app" data-v2-language="ru" class="redesign-v2 v2-app">
 
@@ -136,7 +137,20 @@ footer a{color:var(--yellow)}
       </svg>
       Как установить
     </a>
-    <p class="install-hint" id="install-hint">Бесплатно · Без магазина приложений</p>
+    <!-- mobile-offer:start -->
+<div id="mobile-offer" role="region" data-product="Koroche" data-ru="{короче}" data-en="{koroche}" data-install-page hidden>
+ <div class="mo-row">
+  <img class="mo-icon" src="/icons/apple-touch-icon.png" width="42" height="42" alt="">
+  <div class="mo-text"><strong class="mo-name">{короче}</strong><span class="mo-sub"></span></div>
+  <div class="mo-actions">
+   <a class="mo-get" href="/Koroche-TWA-1.0.apk" download="Koroche-TWA-1.0.apk" type="application/vnd.android.package-archive"><svg viewBox="0 0 24 24" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span class="mo-label">Скачать APK</span></a>
+   <a class="mo-ios" href="/iphone.html" data-ru="/iphone.html" data-en="/iphone-en.html">Для iPhone</a>
+  </div>
+  <button class="mo-close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+ </div>
+</div>
+<!-- mobile-offer:end -->
+<p class="install-hint" id="install-hint">Бесплатно · Без магазина приложений</p>
     <p class="already-installed" id="already-installed" role="status">✓ Приложение уже установлено</p>
   </div>
 </section>
