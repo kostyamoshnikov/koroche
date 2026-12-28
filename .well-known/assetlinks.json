@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.korochedance.web",
+      "sha256_cert_fingerprints": [
+        "98:20:41:F2:30:CF:D7:52:4B:67:36:79:38:0A:DE:66:6C:30:1A:27:01:4A:D3:FB:CB:20:C2:2F:66:C9:87:7D"
+      ]
+    }
+  }
+]
