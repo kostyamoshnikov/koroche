@@ -22,8 +22,9 @@
     <main id="stage" tabindex="-1">
       <p class="fallback"><a href="tickets/">Афиша и билеты ↗</a></p>
     </main>
+    <footer data-orgculture-footer style="display:block;position:static;grid-column:1/-1;width:100%;max-width:75rem;box-sizing:border-box;margin:1.5rem auto;padding:0 1rem 1rem;background:transparent;color:inherit;border:0"><p class="site-credit" data-orgculture-credit style="margin:1rem 0 0;font-size:.875rem;line-height:1.55;font-weight:400;letter-spacing:normal;text-transform:none;max-width:100%;overflow-wrap:anywhere;flex-basis:100%">Разработка — <a href="https://orgculture.ru/" rel="noopener noreferrer" target="_blank" style="color:inherit;display:inline;font-size:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:.18em;white-space:normal">Организованная Культурность</a></p></footer>
     <nav id="tabs" aria-label="Разделы"></nav>
   </div>
   <div id="toast" role="status" hidden></div>
-</body>
+<script data-orgculture-credit-language>(()=>{function update(){const en=document.documentElement.lang.toLowerCase().startsWith('en');for(const el of document.querySelectorAll('[data-orgculture-credit]')){const a=el.querySelector('a');if(!a)continue;el.firstChild.textContent=en?'Developed by ':'Разработка — ';a.textContent=en?'Organized Culturality':'Организованная Культурность';a.href=en?'https://orgculture.ru/en/':'https://orgculture.ru/';}}update();new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();</script></body>
 </html>
