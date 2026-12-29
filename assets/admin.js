@@ -841,6 +841,37 @@ function fillFields(selected = $('target-field').value) {
   selectField();
 }
 
+function proofOptions(){
+ const original=loadedPage,session=token,lang=pageUrls.get(original.key).english?'en':'ru';
+ const valid=()=>!!session&&session===token&&original===loadedPage&&!publishing&&!pageLoadBusy&&$('saved-draft').hidden;
+ function rows(data,editable=false){
+  return data.fields.filter(f=>!['link','image','video'].includes(f.kind)&&!/:image$/.test(f.label)&&!/^(?:https?:|mailto:|tel:|\/)/i.test(f.value)).map(f=>{
+   const read=()=>editable?changes.get(f.id)??decodeHtml(f.value):decodeHtml(f.value);
+   return {id:f.id,kind:f.kind,current:read(),read,label:f.label+' · '+read().slice(0,46),write:editable?v=>{
+    if(!valid())throw Error();
+    if(v===decodeHtml(f.value))changes.delete(f.id);else changes.set(f.id,v);
+    clearPreview();saveDraft();selectField();
+   }:null};
+  });
+ }
+ const get=async key=>{
+  if(!pageUrls.has(key))return null;
+  const d=await request('siteEditRead',{page:pageUrls.get(key).path});
+  if(!d.ok||!Array.isArray(d.fields))throw Error('Нет данных страницы');
+  return d;
+ };
+ async function pack(key,d,live=false){
+  if(!d)return {rows:[],note:'Нет страницы EN'};
+  const items=rows(d,live);if(live&&lang==='ru')return {rows:items};
+  const ru=await get(key==='en'?'/':key.replace(/^en\//,''));
+  if(!ru)return {rows:items,note:'Нет страницы RU'};
+  const sources=rows(ru);
+  return {rows:ProofDesk.match(items,sources),sources};
+ }
+ return {project:'koroche',lang,page:original.key,en:document.documentElement.lang==='en',valid,load:()=>pack(original.key,original,true),
+  scan:{pages:[...pageUrls].filter(([,v])=>!v.english).map(([k,v])=>({name:v.title,key:k==='/'?'en':'en/'+k})),read:async e=>pack(e.key,await get(e.key)),
+  visit:e=>{if(valid()&&pageUrls.has(e.key)){ $('page-search').value='';fillPageOptions(e.key);loadPage() }}}};
+}
 function selectField() {
   clearFieldError();
   const isFragment = $('field').value === 'fragment';
@@ -862,6 +893,10 @@ function refreshEditor() {
   const blocked = publishing || pageLoadBusy || !loadedPage || !$('saved-draft').hidden;
   for (const id of ['field', 'field-search', 'target-field', 'old-text']) $(id).disabled = blocked;
   $('new-text').disabled = blocked || !isFragment && !$('target-field').value;
+  let zone=$('proof-zone');
+  if(!zone){zone=document.createElement('div');zone.id='proof-zone';$('edit-hint').after(zone)}
+  zone.replaceChildren();
+  if(!blocked&&!isFragment&&window.ProofDesk)ProofDesk.mount(zone,proofOptions(),$('target-field').value);
   $('preview-button').disabled = blocked || previewBusy || publicationUnconfirmed ||
     (isFragment ? !fragment.oldText || !hasFragmentDraft() : !changes.size);
   $('page-history').disabled = publishing;
