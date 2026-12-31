@@ -7,10 +7,11 @@
 // С koroche-v22 — один источник (см. _tools/bump_version.py: он
 // поднимает число здесь и переписывает ?v=N везде разом).
 const SITE_VERSION = 43;
-const STATIC_CACHE = `koroche-static-v${SITE_VERSION}-download11-ai-orgculture-credit-legal1230`;
+const STATIC_CACHE = `koroche-static-v${SITE_VERSION}-download11-ai-orgculture-credit-legal1230-reader1`;
 
 // Страницы и ресурсы для предварительного кэширования при установке
 const PRECACHE_URLS = [
+  '/page-reader.js',
   '/legal.html', '/legal-en.html',
   '/',
   '/tickets/',
