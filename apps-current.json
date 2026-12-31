@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-31",
   "apps": [
     {
       "key": "Koroche",
-      "file": "Koroche-1.1.1.apk",
+      "file": "Koroche-1.1.2.apk",
       "package": "ru.korochedance.web",
-      "versionName": "1.1.1",
-      "versionCode": 3,
-      "bytes": 4632483,
-      "sha256": "eb988f72043fa35efb10f600c9a8062502e4612a15e92d493aef502313dc9043",
-      "previousFile": "Koroche-1.1.0.apk"
+      "versionName": "1.1.2",
+      "versionCode": 4,
+      "bytes": 4653035,
+      "sha256": "2e879c2c0d3f6a7a3bd4e9590ea8c8009fe7070f0f5f61be4691e7cd2fa66e3b",
+      "previousFile": "Koroche-1.1.1.apk"
     }
   ]
 }
