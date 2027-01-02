@@ -38,7 +38,10 @@ const PRECACHE_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(cache => cache.addAll(PRECACHE_URLS.map(path =>
+        // The two recordings are embedded in this HTML, including on upgrade.
+        path === '/offline.html' ? new Request(path, {cache:'reload', credentials:'omit'}) : path
+      )))
       .then(() => self.skipWaiting())
   );
 });
